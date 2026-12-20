@@ -1,6 +1,7 @@
 # Personal data / runtime files
 raw_inventory.json
 settings.json
+set_cache.json
 
 # Python
 __pycache__/

@@ -1,7 +1,24 @@
-import time
+"""Warframe Inventory Reader - backend scanner and Warframe.market client.
+
+Pipeline: OCR the inventory region -> fuzzy-match item names against the
+tradeable items list -> detect complete Prime sets -> fetch live prices ->
+persist results to raw_inventory.json.
+
+Can be used standalone (python scan_inventory.py) or driven by
+program_window.py, which passes threading.Events for stop/pause control and
+a log_callback to stream output into the GUI.
+"""
+
 import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
-from rapidfuzz import process, fuzz
+from rapidfuzz import fuzz, process
+
+# ---------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------
 
 BASE_URL = "https://api.warframe.market/v2"
 HEADERS = {
@@ -10,10 +27,16 @@ HEADERS = {
     "User-Agent": "WarframeInventoryScanner/1.0",
     "Crossplay": "true"
 }
+
+# Item icons are static assets on the main site, not the API - and they
+# reject non-browser user agents with a 403.
 ICON_BASE_URL = "https://warframe.market/static/assets/"
 ICON_HEADERS = {"User-Agent": "Mozilla/5.0"}
 
-# Fallback scan box (used when no custom region is calibrated)
+RESULTS_PATH = "raw_inventory.json"
+SET_CACHE_PATH = "set_cache.json"  # persisted Prime-set -> parts lookup
+
+# Fallback scan box (used when no custom region is calibrated in the GUI)
 DEFAULT_REGION = {
     "top": 352,
     "left": 73,
@@ -21,8 +44,40 @@ DEFAULT_REGION = {
     "height": 603
 }
 
+# Warframe.market allows ~3 requests/second
+RATE_LIMIT_SLEEP = 0.35
+
+
+# ---------------------------------------------------------------------------
+# Cached resources (created once per process, reused across runs)
+# ---------------------------------------------------------------------------
+
 _reader = None
 _catalog_cache = None
+_set_cache = None
+
+
+def _load_set_cache():
+    """Load the persisted set-slug -> required-parts cache."""
+    global _set_cache
+    if _set_cache is None:
+        try:
+            with open(SET_CACHE_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            _set_cache = data if isinstance(data, dict) else {}
+        except Exception:
+            _set_cache = {}
+    return _set_cache
+
+
+def _save_set_cache():
+    """Write the set-parts cache back to disk."""
+    try:
+        with open(SET_CACHE_PATH, "w", encoding="utf-8") as f:
+            json.dump(_set_cache, f, indent=2)
+    except Exception:
+        pass
+
 
 def _get_reader():
     """Return a cached easyocr.Reader, creating it on first use."""
@@ -43,6 +98,104 @@ def _get_catalog():
     return _catalog_cache
 
 
+# ---------------------------------------------------------------------------
+# Warframe.market API helpers
+# ---------------------------------------------------------------------------
+
+def _fetch_orders(slug):
+    """GET the live order list for an item slug."""
+    r = requests.get(f"{BASE_URL}/orders/item/{slug}", headers=HEADERS)
+    r.raise_for_status()
+    return r.json().get("data", [])
+
+
+def _in_game_order_stats(orders):
+    """Split an order list into (sell_prices, buy_prices) from in-game users."""
+    live_sells = [
+        o["platinum"] for o in orders
+        if o["type"] == "sell" and o["user"]["status"] == "ingame"
+    ]
+    live_buys = [
+        o["platinum"] for o in orders
+        if o["type"] == "buy" and o["user"]["status"] == "ingame"
+    ]
+    return live_sells, live_buys
+
+
+def _set_required_parts(set_slug, log):
+    """Return the part slugs required by a set, using a persistent cache.
+
+    Set compositions are static game data, so once fetched they are stored in
+    set_cache.json and never requested again. Returns [] on failure (not
+    cached, so it retries next run).
+    """
+    cache = _load_set_cache()
+    if set_slug in cache:
+        return cache[set_slug]
+
+    try:
+        set_url = f"{BASE_URL}/item/{set_slug}/set"
+        r = requests.get(set_url, headers=HEADERS)
+        time.sleep(RATE_LIMIT_SLEEP)
+        if r.status_code == 200:
+            set_items = r.json().get("data", {}).get("items", [])
+            parts = [item["slug"] for item in set_items if item["slug"] != set_slug]
+            if parts:
+                cache[set_slug] = parts
+                _save_set_cache()
+            return parts
+    except Exception as e:
+        log(f"Error verifying set {set_slug}: {e}")
+    return []
+
+
+def _price_entry(display_name, slug, thumb, live_sells, live_buys):
+    """Build a result dict from in-game order stats."""
+    return {
+        "item": display_name,
+        "slug": slug,
+        "is_full_set": slug.endswith("_set"),
+        "lowest_plat": min(live_sells) if live_sells else 0,
+        "highest_buy": max(live_buys) if live_buys else 0,
+        "online_sellers": len(live_sells),
+        "supply_and_demand_ratio": len(live_sells) - len(live_buys),
+        "thumb": thumb
+    }
+
+
+def _log_price_summary(results, log):
+    """Sort results by price, save to raw_inventory.json, and print a summary."""
+    results.sort(key=lambda x: x["lowest_plat"], reverse=True)
+
+    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2)
+
+    log("\n--- SORTED PRICE SUMMARY (HIGHEST TO LOWEST) ---")
+    for entry in results:
+        log(
+            f"{entry['item']:<38} : {entry['lowest_plat']:>4} P "
+            f"(sellers: {entry['online_sellers']}, top buy: {entry['highest_buy']} P, "
+            f"supply ratio: {entry['supply_and_demand_ratio']})"
+        )
+    return results
+
+
+def _make_logger(log_callback):
+    """Return a log() that prints and optionally forwards to a callback."""
+    def log(msg=""):
+        print(msg)
+        if log_callback:
+            try:
+                log_callback(msg)
+            except Exception:
+                pass
+    return log
+
+
+# ---------------------------------------------------------------------------
+# Core scanning pipeline
+# ---------------------------------------------------------------------------
+
 def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
     """Run the inventory scanner.
 
@@ -56,13 +209,7 @@ def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
     Returns:
         list of priced result dicts (also saved to raw_inventory.json).
     """
-    def log(msg=""):
-        print(msg)
-        if log_callback:
-            try:
-                log_callback(msg)
-            except Exception:
-                pass
+    log = _make_logger(log_callback)
 
     def is_stopped():
         return stop_event is not None and stop_event.is_set()
@@ -77,7 +224,7 @@ def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
 
     market_data = _get_catalog()
 
-    # Map lowercase item names -> (slug, official_name) and slug -> official_name
+    # Map lowercase item names -> (slug, official_name) and slug -> lookups
     item_lookup = {}
     slug_to_name = {}
     slug_to_thumb = {}
@@ -114,8 +261,7 @@ def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
     log("\n-- READY --")
     log("1. Switch to Warframe and open your Inventory.")
     log("2. Press F8 to START scanning, then scroll down slowly.")
-    log("3. Press F8 again to PAUSE before Alt-Tabbing out.")
-    log("4. Press the Stop button (or Ctrl+C in a terminal) when finished.\n")
+    log("3. Press F8 again to PAUSE before Alt-Tabbing out.\n")
 
     try:
         with mss.mss() as sct:
@@ -189,24 +335,12 @@ def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
     items_to_price = dict(found_items)  # Copy scanned individual parts
 
     for set_slug in sorted(candidate_set_slugs):
-        try:
-            set_url = f"{BASE_URL}/item/{set_slug}/set"
-            r = requests.get(set_url, headers=HEADERS)
-            if r.status_code == 200:
-                set_items = r.json().get("data", {}).get("items", [])
-                # Get all required part slugs (excluding the set itself)
-                required_parts = [
-                    item["slug"] for item in set_items
-                    if item["slug"] != set_slug
-                ]
-                # Verify you own every single part in the set
-                if required_parts and all(part in owned_slugs for part in required_parts):
-                    set_name = slug_to_name[set_slug]
-                    items_to_price[f"[FULL SET] {set_name}"] = set_slug
-                    log(f"[★] Complete set detected: {set_name} ({len(required_parts)} parts)")
-            time.sleep(0.35)
-        except Exception as e:
-            log(f"Error verifying set {set_slug}: {e}")
+        required_parts = _set_required_parts(set_slug, log)
+        # Verify you own every single part in the set
+        if required_parts and all(part in owned_slugs for part in required_parts):
+            set_name = slug_to_name[set_slug]
+            items_to_price[f"[FULL SET] {set_name}"] = set_slug
+            log(f"[★] Complete set detected: {set_name} ({len(required_parts)} parts)")
 
     log(f"\nFetching live Warframe.market prices for {len(items_to_price)} items & sets...\n")
 
@@ -215,67 +349,31 @@ def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
 
     for display_name, slug in items_to_price.items():
         try:
-            order_url = f"{BASE_URL}/orders/item/{slug}"
-            r = requests.get(order_url, headers=HEADERS)
-            r.raise_for_status()
-            orders = r.json().get("data", [])
-
-            # Filter for active SELL orders from players currently IN-GAME
-            live_sells = [
-                o["platinum"] for o in orders
-                if o["type"] == "sell" and o["user"]["status"] == "ingame"
-            ]
-
-            live_buys = [
-                o["platinum"] for o in orders
-                if o["type"] == "buy" and o["user"]["status"] == "ingame"
-            ]
+            live_sells, live_buys = _in_game_order_stats(_fetch_orders(slug))
 
             if live_sells:
-                lowest_plat = min(live_sells)
-                highest_buy = max(live_buys) if live_buys else 0
-                supply_and_demand_ratio = len(live_sells) - len(live_buys)
-                results_with_prices.append({
-                    "item": display_name,
-                    "slug": slug,
-                    "is_full_set": slug.endswith("_set"),
-                    "lowest_plat": lowest_plat,
-                    "highest_buy": highest_buy,
-                    "online_sellers": len(live_sells),
-                    "supply_and_demand_ratio": supply_and_demand_ratio,
-                    "thumb": slug_to_thumb.get(slug, "")
-                })
+                results_with_prices.append(_price_entry(
+                    display_name, slug,
+                    slug_to_thumb.get(slug, ""),
+                    live_sells, live_buys
+                ))
             else:
                 log(f"{display_name:<38} : No in-game sellers online")
 
             # Respect Warframe.market rate limit (3 requests/sec max)
-            time.sleep(0.35)
+            time.sleep(RATE_LIMIT_SLEEP)
 
         except Exception as e:
             log(f"Error checking {display_name}: {e}")
 
-    # 6. Sort by highest Platinum price first
-    results_with_prices.sort(key=lambda x: x["lowest_plat"], reverse=True)
-
-    log("\n--- SORTED PRICE SUMMARY (HIGHEST TO LOWEST) ---")
-    for entry in results_with_prices:
-        log(
-            f"{entry['item']:<38} : {entry['lowest_plat']:>4} P "
-            f"(sellers: {entry['online_sellers']}, top buy: {entry['highest_buy']} P, buys: {len('live_buys')}, "
-            f"supply ratio: {entry['supply_and_demand_ratio']})"
-        )
-
-    # Save sorted results to JSON
-    with open("raw_inventory.json", "w", encoding="utf-8") as f:
-        json.dump(results_with_prices, f, indent=2)
-
-    log(f"\nSaved {len(results_with_prices)} sorted items & sets to raw_inventory.json!")
+    _log_price_summary(results_with_prices, log)
+    log(f"\nSaved {len(results_with_prices)} sorted items & sets to {RESULTS_PATH}!")
     return results_with_prices
 
 
-def main():
-    """CLI entry point: run the scanner in the terminal."""
-    run_scan()
+# ---------------------------------------------------------------------------
+# Saved inventory (raw_inventory.json)
+# ---------------------------------------------------------------------------
 
 def fetch_saved_items(log_callback=None):
     """Re-fetch live prices for items saved in raw_inventory.json.
@@ -286,17 +384,13 @@ def fetch_saved_items(log_callback=None):
     Returns:
         list of priced result dicts (also overwrites raw_inventory.json).
     """
-    def log(msg=""):
-        print(msg)
-        if log_callback:
-            try:
-                log_callback(msg)
-            except Exception:
-                pass
+    log = _make_logger(log_callback)
 
-    path = "raw_inventory.json"
-    with open(path, "r", encoding="utf-8") as f:
-        saved_items = json.load(f)
+    try:
+        with open(RESULTS_PATH, "r", encoding="utf-8") as f:
+            saved_items = json.load(f)
+    except Exception:
+        saved_items = []
 
     if not saved_items:
         log("raw_inventory.json is empty - nothing to fetch.")
@@ -317,56 +411,25 @@ def fetch_saved_items(log_callback=None):
         slug = item["slug"]
         display_name = item.get("item", slug)
         try:
-            order_url = f"{BASE_URL}/orders/item/{slug}"
-            r = requests.get(order_url, headers=HEADERS)
-            r.raise_for_status()
-            orders = r.json().get("data", [])
-
-            live_sells = [
-                o["platinum"] for o in orders
-                if o["type"] == "sell" and o["user"]["status"] == "ingame"
-            ]
-            live_buys = [
-                o["platinum"] for o in orders
-                if o["type"] == "buy" and o["user"]["status"] == "ingame"
-            ]
+            live_sells, live_buys = _in_game_order_stats(_fetch_orders(slug))
 
             if live_sells:
-                lowest_plat = min(live_sells)
-                highest_buy = max(live_buys) if live_buys else 0
-                results_with_prices.append({
-                    "item": display_name,
-                    "slug": slug,
-                    "is_full_set": slug.endswith("_set"),
-                    "lowest_plat": lowest_plat,
-                    "highest_buy": highest_buy,
-                    "online_sellers": len(live_sells),
-                    "supply_and_demand_ratio": len(live_sells) - len(live_buys),
-                    "thumb": slug_to_thumb.get(slug, "")
-                })
+                results_with_prices.append(_price_entry(
+                    display_name, slug,
+                    slug_to_thumb.get(slug, ""),
+                    live_sells, live_buys
+                ))
             else:
                 log(f"{display_name:<38} : No in-game sellers online")
 
             # Respect Warframe.market rate limit (3 requests/sec max)
-            time.sleep(0.35)
+            time.sleep(RATE_LIMIT_SLEEP)
 
         except Exception as e:
             log(f"Error fetching {slug}: {e}")
 
-    results_with_prices.sort(key=lambda x: x["lowest_plat"], reverse=True)
-
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(results_with_prices, f, indent=2)
-
-    log("\n--- SORTED PRICE SUMMARY (HIGHEST TO LOWEST) ---")
-    for entry in results_with_prices:
-        log(
-            f"{entry['item']:<38} : {entry['lowest_plat']:>4} P "
-            f"(sellers: {entry['online_sellers']}, top buy: {entry['highest_buy']} P, "
-            f"supply ratio: {entry['supply_and_demand_ratio']})"
-        )
-
-    log(f"\nSaved {len(results_with_prices)} sorted items to raw_inventory.json!")
+    results_with_prices = _log_price_summary(results_with_prices, log)
+    log(f"\nSaved {len(results_with_prices)} sorted items to {RESULTS_PATH}!")
     return results_with_prices
 
 
@@ -381,13 +444,7 @@ def add_item_by_name(name, log_callback=None):
         (entry, None) on success, or (None, error_message) on failure.
         entry is a result dict like those produced by run_scan.
     """
-    def log(msg=""):
-        print(msg)
-        if log_callback:
-            try:
-                log_callback(msg)
-            except Exception:
-                pass
+    log = _make_logger(log_callback)
 
     name = name.strip()
     if not name:
@@ -395,10 +452,8 @@ def add_item_by_name(name, log_callback=None):
 
     log(f"Looking up '{name}' on Warframe.market...")
 
-    market_data = _get_catalog()
-
     candidates = []
-    for it in market_data:
+    for it in _get_catalog():
         i18n = it.get("i18n", {}).get("en", {})
         candidates.append({
             "name": i18n.get("name", ""),
@@ -419,36 +474,16 @@ def add_item_by_name(name, log_callback=None):
     log(f"Fetching live price for {item['name']}...")
 
     try:
-        r = requests.get(f"{BASE_URL}/orders/item/{slug}", headers=HEADERS)
-        r.raise_for_status()
-        orders = r.json().get("data", [])
+        orders = _fetch_orders(slug)
     except Exception as e:
         return None, f"Failed to fetch price for '{item['name']}': {e}"
 
-    live_sells = [
-        o["platinum"] for o in orders
-        if o["type"] == "sell" and o["user"]["status"] == "ingame"
-    ]
-    live_buys = [
-        o["platinum"] for o in orders
-        if o["type"] == "buy" and o["user"]["status"] == "ingame"
-    ]
-
-    entry = {
-        "item": item["name"],
-        "slug": slug,
-        "is_full_set": slug.endswith("_set"),
-        "lowest_plat": min(live_sells) if live_sells else 0,
-        "highest_buy": max(live_buys) if live_buys else 0,
-        "online_sellers": len(live_sells),
-        "supply_and_demand_ratio": len(live_sells) - len(live_buys),
-        "thumb": item["thumb"]
-    }
+    live_sells, live_buys = _in_game_order_stats(orders)
+    entry = _price_entry(item["name"], slug, item["thumb"], live_sells, live_buys)
 
     # Update raw_inventory.json: replace same slug, keep sorted
-    path = "raw_inventory.json"
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(RESULTS_PATH, "r", encoding="utf-8") as f:
             saved = json.load(f)
     except Exception:
         saved = []
@@ -457,7 +492,7 @@ def add_item_by_name(name, log_callback=None):
     saved.append(entry)
     saved.sort(key=lambda x: x.get("lowest_plat", 0), reverse=True)
 
-    with open(path, "w", encoding="utf-8") as f:
+    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
         json.dump(saved, f, indent=2)
 
     if live_sells:
@@ -467,7 +502,7 @@ def add_item_by_name(name, log_callback=None):
     else:
         log(f"{entry['item']:<38} : No in-game sellers online (saved with 0 P)")
 
-    log(f"Saved '{entry['item']}' to raw_inventory.json")
+    log(f"Saved '{entry['item']}' to {RESULTS_PATH}")
     return entry, None
 
 
@@ -477,9 +512,8 @@ def load_saved_items():
     Returns:
         list of saved result dicts (empty list if file missing/invalid).
     """
-    path = "raw_inventory.json"
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(RESULTS_PATH, "r", encoding="utf-8") as f:
             items = json.load(f)
     except Exception:
         return []
@@ -505,9 +539,8 @@ def load_saved_items():
 
 def remove_saved_item(slug):
     """Remove an item from raw_inventory.json by slug. Returns True if removed."""
-    path = "raw_inventory.json"
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(RESULTS_PATH, "r", encoding="utf-8") as f:
             items = json.load(f)
     except Exception:
         return False
@@ -519,10 +552,14 @@ def remove_saved_item(slug):
     if len(kept) == len(items):
         return False
 
-    with open(path, "w", encoding="utf-8") as f:
+    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
         json.dump(kept, f, indent=2)
     return True
 
+
+# ---------------------------------------------------------------------------
+# Item icons
+# ---------------------------------------------------------------------------
 
 def fetch_item_icons(results, icons=None):
     """Download item icons from Warframe.market static assets.
@@ -533,7 +570,7 @@ def fetch_item_icons(results, icons=None):
                slugs are downloaded and added to it.
 
     Returns:
-        dict mapping slug -> PNG image bytes.
+        dict mapping slug -> PNG image bytes (None marks failed/missing).
     """
     if icons is None:
         icons = {}
@@ -550,8 +587,6 @@ def fetch_item_icons(results, icons=None):
         missing.append((slug, thumb))
 
     if missing:
-        from concurrent.futures import ThreadPoolExecutor
-
         def fetch_one(slug_thumb):
             slug, thumb = slug_thumb
             try:
@@ -564,11 +599,21 @@ def fetch_item_icons(results, icons=None):
             except Exception:
                 return slug, None
 
+        # Parallel downloads; failures are cached as None so they aren't retried
         with ThreadPoolExecutor(max_workers=8) as ex:
             for slug, data in ex.map(fetch_one, missing):
-                icons[slug] = data  # None is cached too - failures aren't retried
+                icons[slug] = data
 
     return icons
+
+
+# ---------------------------------------------------------------------------
+# CLI entry point
+# ---------------------------------------------------------------------------
+
+def main():
+    """Run the scanner in the terminal (Ctrl+C to stop)."""
+    run_scan()
 
 
 if __name__ == "__main__":

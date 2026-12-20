@@ -1,15 +1,28 @@
+"""Warframe Inventory Reader - tkinter GUI.
+
+Three tabs:
+  - Scanner: start/stop/pause the OCR scan, watch live log output
+  - Items:   card list with icons, prices, search, add-by-name, remove
+  - Settings: theme selection and scan-region calibration
+
+All scanner/network work runs in daemon threads; UI updates are marshalled
+to the main thread via root.after(). Item cards are persistent per-slug
+widgets so refreshes only create/update what changed.
+"""
 
 import json
 import threading
 
 import tkinter as tk
+from tkinter import ttk, messagebox
 
 try:
     import ctypes
-    ctypes.windll.shcore.SetProcessDpiAwareness(2)  # physical pixels, matches mss
+    # Physical pixels so calibrated region coordinates match what mss captures
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)
 except Exception:
     pass
-from tkinter import ttk, messagebox
+
 import scan_inventory
 
 SETTINGS_PATH = "settings.json"
@@ -47,79 +60,102 @@ THEMES = {
     },
 }
 
+
 class ProgramWindow:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("Warframe Inventory Reader")
         self.root.geometry("900x650")
-        self._item_images = {}  # slug -> PhotoImage (keeps images alive + cached)
-        self._item_labels = {}  # slug -> details Label widget
-        self._item_cards = {}   # slug -> card Frame widget (persistent)
-        self._msg_label = None
-        self.scan_results = []
-        self._items_results = []
-        self._item_icons = {}
-        self._region = self._load_region()
-        self.pause_event = None
+
+        # ---- State ----
+        self._region = self._load_region()          # custom OCR crop box or None
+        self.pause_event = None                     # set = OCR capture paused
         self.current_theme = self._load_theme()
+
+        self.scan_results = []                      # latest priced results
+        self._items_results = []                    # results backing the Items tab
+        self._item_icons = {}                       # slug -> PNG bytes (None = failed)
+        self._item_images = {}                      # slug -> PhotoImage (keeps refs alive)
+        self._item_labels = {}                      # slug -> details Label widget
+        self._item_cards = {}                       # slug -> card Frame widget
+        self._msg_label = None                      # empty-state label in Items tab
 
         self.notebook = ttk.Notebook(self.root)
         self.notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
 
-        # ---- Tab 1: Scanner ----
-        scan_tab = tk.Frame(self.notebook)
-        self.notebook.add(scan_tab, text="Scanner")
+        self._build_scanner_tab(self.notebook)
+        self._build_items_tab(self.notebook)
+        self._build_settings_tab(self.notebook)
+
+        # Bind events
+        self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
+
+        self.apply_theme(self.current_theme)
+        self._load_initial_items()
+
+    # ------------------------------------------------------------------
+    # UI construction
+    # ------------------------------------------------------------------
+
+    def _build_scanner_tab(self, notebook):
+        """Scanner tab: status, control buttons, progress, log output."""
+        scan_tab = tk.Frame(notebook)
+        notebook.add(scan_tab, text="Scanner")
 
         main_frame = tk.Frame(scan_tab)
         main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
 
-        # Title
-        title_label = tk.Label(main_frame, text="Warframe Inventory Reader", font=("Arial", 16, "bold"))
-        title_label.pack(pady=(0, 20))
+        tk.Label(main_frame, text="Warframe Inventory Reader",
+                 font=("Arial", 16, "bold")).pack(pady=(0, 20))
 
-        # Status label
         self.status_label = tk.Label(main_frame, text="Ready to start", font=("Arial", 10))
         self.status_label.pack(pady=10)
 
-        # Start button
-        self.start_button = tk.Button(main_frame, text="Start Reading", command=self.start_reading, bg="#4CAF50", fg="white", font=("Arial", 12, "bold"))
+        self.start_button = tk.Button(
+            main_frame, text="Start Reading", command=self.start_reading,
+            bg="#4CAF50", fg="white", font=("Arial", 12, "bold")
+        )
         self.start_button.pack(pady=20)
 
-        # Stop button
-        self.stop_button = tk.Button(main_frame, text="Stop Reading", command=self.stop_reading, bg="#f44336", fg="white", font=("Arial", 12, "bold"))
+        self.stop_button = tk.Button(
+            main_frame, text="Stop Reading", command=self.stop_reading,
+            bg="#f44336", fg="white", font=("Arial", 12, "bold")
+        )
         self.stop_button.pack(pady=20)
         self.stop_button.config(state=tk.DISABLED)
 
-        # Pause/Resume button
-        self.pause_button = tk.Button(main_frame, text="Pause Scan", command=self.toggle_pause, bg="#FF9800", fg="white", font=("Arial", 12, "bold"))
+        self.pause_button = tk.Button(
+            main_frame, text="Pause Scan", command=self.toggle_pause,
+            bg="#FF9800", fg="white", font=("Arial", 12, "bold")
+        )
         self.pause_button.pack(pady=20)
         self.pause_button.config(state=tk.DISABLED)
 
-        # Fetch saved items button
-        self.fetch_button = tk.Button(main_frame, text="Fetch Saved Items", command=self.fetch_saved_items, bg="#2196F3", fg="white", font=("Arial", 12, "bold"))
+        self.fetch_button = tk.Button(
+            main_frame, text="Fetch Saved Items", command=self.fetch_saved_items,
+            bg="#2196F3", fg="white", font=("Arial", 12, "bold")
+        )
         self.fetch_button.pack(pady=20)
 
-        # Progress bar
         self.progress = ttk.Progressbar(main_frame, mode="indeterminate")
         self.progress.pack(fill=tk.X, pady=10)
 
-        # Results frame
         results_frame = tk.LabelFrame(main_frame, text="Results", font=("Arial", 12, "bold"))
         results_frame.pack(fill=tk.BOTH, expand=True, pady=10)
 
-        # Text widget for results
+        # Scrolling text widget that receives scanner log output
         self.results_text = tk.Text(results_frame, wrap=tk.WORD, font=("Consolas", 10))
         scrollbar = tk.Scrollbar(results_frame, orient=tk.VERTICAL, command=self.results_text.yview)
         self.results_text.configure(yscrollcommand=scrollbar.set)
-
         self.results_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
-        # ---- Tab 2: Items ----
-        items_tab = tk.Frame(self.notebook)
-        self.notebook.add(items_tab, text="Items")
+    def _build_items_tab(self, notebook):
+        """Items tab: add/search controls above a scrollable card list."""
+        items_tab = tk.Frame(notebook)
+        notebook.add(items_tab, text="Items")
 
-        # Add-item row at the top of the Items tab
+        # Header row: manual add + status + search filter
         items_header = tk.Frame(items_tab)
         items_header.pack(fill=tk.X, padx=10, pady=(10, 0))
 
@@ -139,12 +175,12 @@ class ProgramWindow:
         self.search_entry = tk.Entry(items_header, width=20, font=("Arial", 10))
         self.search_entry.pack(side=tk.LEFT, padx=6)
         self.search_entry.bind("<KeyRelease>", self._on_search)
-        self._search_after = None
+        self._search_after = None  # pending debounced re-sync
 
+        # Scrollable canvas holding the item cards
         self.items_canvas = tk.Canvas(items_tab, highlightthickness=0)
         items_scroll = ttk.Scrollbar(items_tab, orient="vertical", command=self.items_canvas.yview)
         self.items_canvas.configure(yscrollcommand=items_scroll.set)
-
         self.items_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, pady=(6, 0))
         items_scroll.pack(side=tk.RIGHT, fill=tk.Y, pady=(6, 0))
 
@@ -166,9 +202,10 @@ class ProgramWindow:
         )
         self.items_placeholder.pack(pady=40)
 
-        # ---- Tab 3: Settings ----
-        settings_tab = tk.Frame(self.notebook)
-        self.notebook.add(settings_tab, text="Settings")
+    def _build_settings_tab(self, notebook):
+        """Settings tab: theme picker and scan-region calibration."""
+        settings_tab = tk.Frame(notebook)
+        notebook.add(settings_tab, text="Settings")
 
         settings_frame = tk.Frame(settings_tab)
         settings_frame.pack(fill=tk.X, padx=20, pady=20)
@@ -205,15 +242,12 @@ class ProgramWindow:
         ).pack(side=tk.LEFT)
         self._update_region_label()
 
-        # Bind events
-        self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
-
-        self.apply_theme(self.current_theme)
-        self._load_initial_items()
-
-    # ---- Settings handling ----
+    # ------------------------------------------------------------------
+    # Settings persistence (settings.json)
+    # ------------------------------------------------------------------
 
     def _load_settings(self):
+        """Read settings.json; returns {} if missing or invalid."""
         try:
             with open(SETTINGS_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
@@ -222,6 +256,7 @@ class ProgramWindow:
             return {}
 
     def _save_setting(self, key, value):
+        """Merge one key into settings.json without clobbering the rest."""
         settings = self._load_settings()
         settings[key] = value
         try:
@@ -238,6 +273,7 @@ class ProgramWindow:
         self._save_setting("theme", theme)
 
     def _load_region(self):
+        """Return the calibrated scan region dict, or None for the default."""
         region = self._load_settings().get("region")
         if isinstance(region, dict) and all(
             k in region for k in ("top", "left", "width", "height")
@@ -267,7 +303,9 @@ class ProgramWindow:
             self._save_theme(theme)
             self.apply_theme(theme)
 
-    # ---- Scan region calibration ----
+    # ------------------------------------------------------------------
+    # Scan region calibration
+    # ------------------------------------------------------------------
 
     def _update_region_label(self):
         if self._region:
@@ -340,7 +378,12 @@ class ProgramWindow:
         overlay.bind("<Escape>", cancel)
         canvas.focus_set()
 
+    # ------------------------------------------------------------------
+    # Theming
+    # ------------------------------------------------------------------
+
     def apply_theme(self, theme_name):
+        """Apply a named theme to ttk styles and all classic tk widgets."""
         theme = THEMES[theme_name]
         self.current_theme = theme_name
         self.root.configure(bg=theme["bg"])
@@ -375,6 +418,7 @@ class ProgramWindow:
                 pass
 
     def _theme_widgets(self, widget, theme):
+        """Recursively apply theme colors to classic tk widgets."""
         cls = widget.winfo_class()
         try:
             if cls in ("Frame", "TFrame", "Canvas", "LabelFrame"):
@@ -390,7 +434,9 @@ class ProgramWindow:
         for child in widget.winfo_children():
             self._theme_widgets(child, theme)
 
-    # ---- Scanner tab ----
+    # ------------------------------------------------------------------
+    # Scanner tab actions
+    # ------------------------------------------------------------------
 
     def start_reading(self):
         """Start the inventory reading process"""
@@ -420,7 +466,7 @@ class ProgramWindow:
             self.status_label.config(text="Paused")
 
     def run_inventory_scan(self):
-        """Run the inventory scanning in a separate thread"""
+        """Worker thread: run the scanner and marshal the result to the UI"""
         try:
             results = scan_inventory.run_scan(
                 stop_event=self.stop_event,
@@ -433,7 +479,6 @@ class ProgramWindow:
             self.scan_results = []
             self.root.after(0, self.append_log, f"Error: {e}")
 
-        # Update the UI on the main thread
         self.root.after(0, self.complete_reading)
 
     def append_log(self, msg):
@@ -442,7 +487,7 @@ class ProgramWindow:
         self.results_text.see(tk.END)
 
     def complete_reading(self):
-        """Complete the reading process"""
+        """Re-enable controls and show results when a scan finishes"""
         self.progress.stop()
         stopped = self.stop_event.is_set()
         self.status_label.config(
@@ -455,14 +500,9 @@ class ProgramWindow:
         self.results_text.see(tk.END)
 
     def stop_reading(self):
-        """Stop the inventory reading process"""
+        """Signal the scan thread to stop after its current step"""
         self.status_label.config(text="Stopping...")
         self.stop_event.set()
-
-    def on_closing(self):
-        """Handle window closing"""
-        if messagebox.askokcancel("Quit", "Do you want to quit?"):
-            self.root.destroy()
 
     def fetch_saved_items(self):
         """Fetch saved items from raw_inventory.json in a background thread"""
@@ -490,7 +530,9 @@ class ProgramWindow:
         self._refresh_results(self.scan_results)
         self.results_text.see(tk.END)
 
-    # ---- Items tab ----
+    # ------------------------------------------------------------------
+    # Items tab actions
+    # ------------------------------------------------------------------
 
     def _load_initial_items(self):
         """Load saved items from raw_inventory.json on startup (background thread)"""
@@ -506,16 +548,6 @@ class ProgramWindow:
         if items:
             self.items_status.config(text=f"Loaded {len(items)} saved items")
         self.display_items(self.scan_results)
-
-    def remove_item(self, entry):
-        """Remove an item from raw_inventory.json and the Items tab"""
-        slug = entry.get("slug")
-        scan_inventory.remove_saved_item(slug)
-        self._items_results = [e for e in self._items_results if e.get("slug") != slug]
-        self.scan_results = [e for e in self.scan_results if e.get("slug") != slug]
-        self._item_icons.pop(slug, None)
-        self.items_status.config(text=f"Removed {entry.get('item', slug)}")
-        self._sync_items()
 
     def add_item(self):
         """Add an item by name: fuzzy-match it, fetch its price, save it"""
@@ -554,6 +586,20 @@ class ProgramWindow:
         self.scan_results.append(entry)
         self.scan_results.sort(key=lambda x: x.get("lowest_plat", 0), reverse=True)
         self._refresh_results(self.scan_results)
+
+    def remove_item(self, entry):
+        """Remove an item from raw_inventory.json and the Items tab"""
+        slug = entry.get("slug")
+        scan_inventory.remove_saved_item(slug)
+        self._items_results = [e for e in self._items_results if e.get("slug") != slug]
+        self.scan_results = [e for e in self.scan_results if e.get("slug") != slug]
+        self._item_icons.pop(slug, None)
+        self.items_status.config(text=f"Removed {entry.get('item', slug)}")
+        self._sync_items()
+
+    # ------------------------------------------------------------------
+    # Items tab rendering
+    # ------------------------------------------------------------------
 
     def display_items(self, results):
         """Update the Items tab, downloading only missing icons in background"""
@@ -723,6 +769,16 @@ class ProgramWindow:
         ).pack(side=tk.RIGHT, padx=(10, 0))
 
         return card
+
+    # ------------------------------------------------------------------
+    # Window lifecycle
+    # ------------------------------------------------------------------
+
+    def on_closing(self):
+        """Confirm before quitting"""
+        if messagebox.askokcancel("Quit", "Do you want to quit?"):
+            self.root.destroy()
+
 
 if __name__ == "__main__":
     app = ProgramWindow()
