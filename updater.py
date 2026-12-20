@@ -20,7 +20,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 REPO = "Idro4qu4-20/Warframe-Inventory-Reader"
 RELEASES_API = f"https://api.github.com/repos/{REPO}/releases/latest"
 
@@ -33,6 +33,7 @@ UPDATE_FILES = [
     "run.bat",
     "run_gpu.bat",
     "README.txt",
+    "icon.png",
 ]
 
 USER_AGENT = {"User-Agent": "WarframeInventoryReader-Updater"}
