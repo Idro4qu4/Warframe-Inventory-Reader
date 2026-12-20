@@ -75,6 +75,7 @@ class ProgramWindow:
         self.root = tk.Tk()
         self.root.title(f"Warframe Inventory Reader v{updater.APP_VERSION}")
         self.root.geometry("900x650")
+        self.root.iconphoto(False, tk.PhotoImage(file="icon.png"))
         self._update_checking = False
         self._pending_update = None               # release info awaiting download
 
