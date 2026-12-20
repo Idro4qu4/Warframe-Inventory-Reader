@@ -1,0 +1,12 @@
+# Personal data / runtime files
+raw_inventory.json
+settings.json
+
+# Python
+__pycache__/
+*.pyc
+
+# OS junk
+nul
+Thumbs.db
+Desktop.ini
