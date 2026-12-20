@@ -1,0 +1,1272 @@
+[
+  {
+    "item": "Kullervo Prime Set",
+    "slug": "kullervo_prime_set",
+    "is_full_set": true,
+    "lowest_plat": 98,
+    "highest_buy": 91,
+    "online_sellers": 53,
+    "supply_and_demand_ratio": 33,
+    "thumb": "items/images/en/thumbs/kullervo_prime_set.124903212597ea76e497e8e8aef85a47.128x128.webp"
+  },
+  {
+    "item": "Kullervo Prime Neuroptics Blueprint",
+    "slug": "kullervo_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 49,
+    "highest_buy": 45,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": -2,
+    "thumb": "items/images/en/thumbs/kullervo_prime_neuroptics_blueprint.124903212597ea76e497e8e8aef85a47.128x128.webp"
+  },
+  {
+    "item": "Larkspur Prime Barrel",
+    "slug": "larkspur_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 37,
+    "highest_buy": 21,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 3,
+    "thumb": "items/images/en/thumbs/larkspur_prime_barrel.592e684b836593e202891aea8b3a3f6c.128x128.png"
+  },
+  {
+    "item": "Tenora Prime Barrel",
+    "slug": "tenora_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 18,
+    "highest_buy": 15,
+    "online_sellers": 22,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/tenora_prime_barrel.cdda299ba3526be64a78df20883fd173.128x128.png"
+  },
+  {
+    "item": "Nidus Prime Chassis Blueprint",
+    "slug": "nidus_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 16,
+    "highest_buy": 15,
+    "online_sellers": 27,
+    "supply_and_demand_ratio": 24,
+    "thumb": "items/images/en/thumbs/nidus_prime_chassis.1cf479b37c98ce42340156c9c005e91e.128x128.png"
+  },
+  {
+    "item": "Ember Prime Blueprint",
+    "slug": "ember_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 13,
+    "highest_buy": 6,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/ember_prime_blueprint.971255acc3f1ad8a374d236c6af1c816.128x128.png"
+  },
+  {
+    "item": "Tenora Prime Stock",
+    "slug": "tenora_prime_stock",
+    "is_full_set": false,
+    "lowest_plat": 13,
+    "highest_buy": 0,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 9,
+    "thumb": "items/images/en/thumbs/tenora_prime_stock.cdda299ba3526be64a78df20883fd173.128x128.png"
+  },
+  {
+    "item": "Corinth Prime Stock",
+    "slug": "corinth_prime_stock",
+    "is_full_set": false,
+    "lowest_plat": 12,
+    "highest_buy": 0,
+    "online_sellers": 16,
+    "supply_and_demand_ratio": 16,
+    "thumb": "items/images/en/thumbs/corinth_prime_stock.1f73bc83dd117b5e0295b90ed0cccc8d.128x128.png"
+  },
+  {
+    "item": "Scourge Prime Blueprint",
+    "slug": "scourge_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 12,
+    "highest_buy": 12,
+    "online_sellers": 12,
+    "supply_and_demand_ratio": 11,
+    "thumb": "items/images/en/thumbs/scourge_prime_blueprint.0a3ad76487e9722f613f6e57e3983cbd.128x128.png"
+  },
+  {
+    "item": "Cernos Prime Grip",
+    "slug": "cernos_prime_grip",
+    "is_full_set": false,
+    "lowest_plat": 10,
+    "highest_buy": 5,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 7,
+    "thumb": "items/images/en/thumbs/cernos_prime_grip.b3ac02e80ee17cc0756348f1d04b69cc.128x128.png"
+  },
+  {
+    "item": "Hikou Prime Pouch",
+    "slug": "hikou_prime_pouch",
+    "is_full_set": false,
+    "lowest_plat": 10,
+    "highest_buy": 0,
+    "online_sellers": 10,
+    "supply_and_demand_ratio": 10,
+    "thumb": "items/images/en/thumbs/hikou_prime_pouch.cd5cefce60a4e85c15614139a8ee9400.128x128.png"
+  },
+  {
+    "item": "Kullervo Prime Chassis Blueprint",
+    "slug": "kullervo_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 10,
+    "highest_buy": 10,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 8,
+    "thumb": "items/images/en/thumbs/kullervo_prime_chassis_blueprint.124903212597ea76e497e8e8aef85a47.128x128.webp"
+  },
+  {
+    "item": "Kullervo Prime Systems Blueprint",
+    "slug": "kullervo_prime_systems_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 10,
+    "highest_buy": 6,
+    "online_sellers": 29,
+    "supply_and_demand_ratio": 23,
+    "thumb": "items/images/en/thumbs/kullervo_prime_systems_blueprint.124903212597ea76e497e8e8aef85a47.128x128.webp"
+  },
+  {
+    "item": "Reaper Prime Blade",
+    "slug": "reaper_prime_blade",
+    "is_full_set": false,
+    "lowest_plat": 10,
+    "highest_buy": 5,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 11,
+    "thumb": "items/images/en/thumbs/reaper_prime_blade.4e1d36812203a97fd0191930485b1095.128x128.png"
+  },
+  {
+    "item": "Tipedo Prime Ornament",
+    "slug": "tipedo_prime_ornament",
+    "is_full_set": false,
+    "lowest_plat": 10,
+    "highest_buy": 8,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 3,
+    "thumb": "items/images/en/thumbs/tipedo_prime_ornament.fd4fdcee6ab035eddce9a802ff091cfd.128x128.png"
+  },
+  {
+    "item": "Vitrica Prime Blueprint",
+    "slug": "vitrica_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 10,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/vitrica_prime_blueprint.833ba39d5505b7b65614b7e0333262be.128x128.webp"
+  },
+  {
+    "item": "Akarius Prime Blueprint",
+    "slug": "akarius_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 9,
+    "highest_buy": 8,
+    "online_sellers": 33,
+    "supply_and_demand_ratio": 31,
+    "thumb": "items/images/en/thumbs/akarius_prime_blueprint.9e88bceafe14482e1a01672c1c292fe1.128x128.png"
+  },
+  {
+    "item": "Hildryn Prime Chassis Blueprint",
+    "slug": "hildryn_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 9,
+    "highest_buy": 5,
+    "online_sellers": 26,
+    "supply_and_demand_ratio": 25,
+    "thumb": "items/images/en/thumbs/hildryn_prime_chassis_blueprint.7e3f1cd4b94baa590dde37cd0ad0ba9e.128x128.png"
+  },
+  {
+    "item": "Kullervo Prime Blueprint",
+    "slug": "kullervo_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 9,
+    "highest_buy": 8,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 18,
+    "thumb": "items/images/en/thumbs/kullervo_prime_blueprint.124903212597ea76e497e8e8aef85a47.128x128.webp"
+  },
+  {
+    "item": "Nikana Prime Blade",
+    "slug": "nikana_prime_blade",
+    "is_full_set": false,
+    "lowest_plat": 9,
+    "highest_buy": 0,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 23,
+    "thumb": "items/images/en/thumbs/nikana_prime_blade.2daac0807a52385bfcf62f71075f2221.128x128.png"
+  },
+  {
+    "item": "[FULL SET] Akbronco Prime Set",
+    "slug": "akbronco_prime_set",
+    "is_full_set": true,
+    "lowest_plat": 9,
+    "highest_buy": 8,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/akbronco_prime_set.34b5a7f99e5f8c15cc2039a76c725069.128x128.png"
+  },
+  {
+    "item": "Akarius Prime Barrel",
+    "slug": "akarius_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 5,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/akarius_prime_barrel.9e88bceafe14482e1a01672c1c292fe1.128x128.png"
+  },
+  {
+    "item": "Chroma Prime Blueprint",
+    "slug": "chroma_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 0,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/chroma_prime_blueprint.746ea1c1556aa60f94f0c2399946baaf.128x128.png"
+  },
+  {
+    "item": "Frost Prime Chassis Blueprint",
+    "slug": "frost_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 0,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/frost_prime_chassis.4f8ff8605be1afaab9a0e5cc3c67cb21.128x128.png"
+  },
+  {
+    "item": "Harrow Prime Chassis Blueprint",
+    "slug": "harrow_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 6,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 15,
+    "thumb": "items/images/en/thumbs/harrow_prime_chassis.532d5a9a035beaca81c15bbaa4001a1d.128x128.png"
+  },
+  {
+    "item": "Kronen Prime Handle",
+    "slug": "kronen_prime_handle",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 7,
+    "online_sellers": 20,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/kronen_prime_handle.09023145e06199878b94a9c664e95ce7.128x128.png"
+  },
+  {
+    "item": "Nagantaka Prime Stock",
+    "slug": "nagantaka_prime_stock",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 0,
+    "online_sellers": 10,
+    "supply_and_demand_ratio": 10,
+    "thumb": "items/images/en/thumbs/nagantaka_prime_stock.f1af5a1cf53058c86df2c4969f37ea27.128x128.png"
+  },
+  {
+    "item": "Quassus Prime Blade",
+    "slug": "quassus_prime_blade",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 7,
+    "online_sellers": 15,
+    "supply_and_demand_ratio": 11,
+    "thumb": "items/images/en/thumbs/quassus_prime_blade.e2d3b6fc89126a4d513be40752388c0e.128x128.webp"
+  },
+  {
+    "item": "Revenant Prime Systems Blueprint",
+    "slug": "revenant_prime_systems_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 5,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 16,
+    "thumb": "items/images/en/thumbs/revenant_prime_systems_blueprint.469f99b4183a5dda7769b78b2cde6658.128x128.png"
+  },
+  {
+    "item": "Venka Prime Blades",
+    "slug": "venka_prime_blades",
+    "is_full_set": false,
+    "lowest_plat": 8,
+    "highest_buy": 5,
+    "online_sellers": 8,
+    "supply_and_demand_ratio": 5,
+    "thumb": "items/images/en/thumbs/venka_prime_blades.123cb62ab1e8a4edd78997a256cf1e7f.128x128.png"
+  },
+  {
+    "item": "Akjagara Prime Receiver",
+    "slug": "akjagara_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 7,
+    "online_sellers": 14,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/akjagara_prime_receiver.5ed111e5dcb3df5d57c5411849c113e4.128x128.png"
+  },
+  {
+    "item": "Ballistica Prime Lower Limb",
+    "slug": "ballistica_prime_lower_limb",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 0,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/ballistica_prime_lower_limb.4ed33348008ace40406d0383f692ecac.128x128.png"
+  },
+  {
+    "item": "Baza Prime Blueprint",
+    "slug": "baza_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/baza_prime_blueprint.a5f9c94cee410a5af7726ee6b2fca2b5.128x128.png"
+  },
+  {
+    "item": "Carrier Prime Blueprint",
+    "slug": "carrier_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 0,
+    "online_sellers": 15,
+    "supply_and_demand_ratio": 15,
+    "thumb": "items/images/en/thumbs/carrier_prime_blueprint.1f39e6e9ecef0225b0755dd5c89f3cc8.128x128.png"
+  },
+  {
+    "item": "Gauss Prime Neuroptics Blueprint",
+    "slug": "gauss_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 3,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 18,
+    "thumb": "items/images/en/thumbs/gauss_prime_neuroptics_blueprint.df5aa569d863730a4de767fd449c107e.128x128.png"
+  },
+  {
+    "item": "Hildryn Prime Neuroptics Blueprint",
+    "slug": "hildryn_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 0,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/hildryn_prime_neuroptics_blueprint.7e3f1cd4b94baa590dde37cd0ad0ba9e.128x128.png"
+  },
+  {
+    "item": "Larkspur Prime Stock",
+    "slug": "larkspur_prime_stock",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/larkspur_prime_stock.592e684b836593e202891aea8b3a3f6c.128x128.png"
+  },
+  {
+    "item": "Nagantaka Prime Barrel",
+    "slug": "nagantaka_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 3,
+    "online_sellers": 8,
+    "supply_and_demand_ratio": 7,
+    "thumb": "items/images/en/thumbs/nagantaka_prime_barrel.f1af5a1cf53058c86df2c4969f37ea27.128x128.png"
+  },
+  {
+    "item": "Sicarus Prime Blueprint",
+    "slug": "sicarus_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 7,
+    "highest_buy": 0,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 9,
+    "thumb": "items/images/en/thumbs/sicarus_prime_blueprint.e7c07172e6d63d49ae349d508c56fc85.128x128.png"
+  },
+  {
+    "item": "Ballistica Prime Receiver",
+    "slug": "ballistica_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 6,
+    "highest_buy": 0,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/ballistica_prime_receiver.4ed33348008ace40406d0383f692ecac.128x128.png"
+  },
+  {
+    "item": "Larkspur Prime Blueprint",
+    "slug": "larkspur_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 6,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/larkspur_prime_blueprint.592e684b836593e202891aea8b3a3f6c.128x128.png"
+  },
+  {
+    "item": "Nidus Prime Blueprint",
+    "slug": "nidus_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 6,
+    "highest_buy": 4,
+    "online_sellers": 31,
+    "supply_and_demand_ratio": 30,
+    "thumb": "items/images/en/thumbs/nidus_prime_blueprint.1cf479b37c98ce42340156c9c005e91e.128x128.png"
+  },
+  {
+    "item": "Nyx Prime Blueprint",
+    "slug": "nyx_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 6,
+    "highest_buy": 0,
+    "online_sellers": 15,
+    "supply_and_demand_ratio": 15,
+    "thumb": "items/images/en/thumbs/nyx_prime_blueprint.fd41c04c9e9bcc7e0e6963914f68f880.128x128.png"
+  },
+  {
+    "item": "Zephyr Prime Chassis Blueprint",
+    "slug": "zephyr_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 6,
+    "highest_buy": 4,
+    "online_sellers": 15,
+    "supply_and_demand_ratio": 14,
+    "thumb": "items/images/en/thumbs/zephyr_prime_chassis.4ffc19dd100b3c182beef5f1ef3d337e.128x128.png"
+  },
+  {
+    "item": "Acceltra Prime Receiver",
+    "slug": "acceltra_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 2,
+    "online_sellers": 16,
+    "supply_and_demand_ratio": 15,
+    "thumb": "items/images/en/thumbs/acceltra_prime_receiver.b826cc938ba700ff8d8f07d2b38051f7.128x128.png"
+  },
+  {
+    "item": "Afuris Prime Barrel",
+    "slug": "afuris_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 4,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 8,
+    "thumb": "items/images/en/thumbs/afuris_prime_barrel.bfdca7167652c5c2d474ac75ea3af595.128x128.png"
+  },
+  {
+    "item": "Akbolto Prime Barrel",
+    "slug": "akbolto_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 5,
+    "online_sellers": 14,
+    "supply_and_demand_ratio": 12,
+    "thumb": "items/images/en/thumbs/akbolto_prime_barrel.fdb7b0be60ed776a1ba1d800d7cda22b.128x128.png"
+  },
+  {
+    "item": "Afuris Prime Link",
+    "slug": "afuris_prime_link",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/afuris_prime_link.bfdca7167652c5c2d474ac75ea3af595.128x128.png"
+  },
+  {
+    "item": "Banshee Prime Neuroptics Blueprint",
+    "slug": "banshee_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/banshee_prime_neuroptics.a0956816beb733841bce57e69a568cd6.128x128.png"
+  },
+  {
+    "item": "Ballistica Prime Upper Limb",
+    "slug": "ballistica_prime_upper_limb",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 28,
+    "supply_and_demand_ratio": 28,
+    "thumb": "items/images/en/thumbs/ballistica_prime_upper_limb.4ed33348008ace40406d0383f692ecac.128x128.png"
+  },
+  {
+    "item": "Baruuk Prime Systems Blueprint",
+    "slug": "baruuk_prime_systems_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 5,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/baruuk_prime_systems_blueprint.90bcb486d7a5defe4a74c94acfebf6d0.128x128.png"
+  },
+  {
+    "item": "Cernos Prime String",
+    "slug": "cernos_prime_string",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 11,
+    "supply_and_demand_ratio": 11,
+    "thumb": "items/images/en/thumbs/cernos_prime_string.b3ac02e80ee17cc0756348f1d04b69cc.128x128.png"
+  },
+  {
+    "item": "Corinth Prime Receiver",
+    "slug": "corinth_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 9,
+    "thumb": "items/images/en/thumbs/corinth_prime_receiver.1f73bc83dd117b5e0295b90ed0cccc8d.128x128.png"
+  },
+  {
+    "item": "Dual Keres Prime Blade",
+    "slug": "dual_keres_prime_blade",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 18,
+    "supply_and_demand_ratio": 18,
+    "thumb": "items/images/en/thumbs/dual_keres_prime_blade.ea70ac30dab8db745193cb166b246efc.128x128.png"
+  },
+  {
+    "item": "Gara Prime Neuroptics Blueprint",
+    "slug": "gara_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": 24,
+    "thumb": "items/images/en/thumbs/gara_prime_neuroptics.e0359bcb2d3e747c46edd23083f39de8.128x128.png"
+  },
+  {
+    "item": "Euphona Prime Barrel",
+    "slug": "euphona_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 3,
+    "online_sellers": 14,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/euphona_prime_barrel.6a18cc50c57ac13c3203e872baf85a8d.128x128.png"
+  },
+  {
+    "item": "Galatine Prime Handle",
+    "slug": "galatine_prime_handle",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 12,
+    "supply_and_demand_ratio": 12,
+    "thumb": "items/images/en/thumbs/galatine_prime_handle.066b855eb73def09ca5f21f677010098.128x128.png"
+  },
+  {
+    "item": "Grendel Prime Neuroptics Blueprint",
+    "slug": "grendel_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 14,
+    "supply_and_demand_ratio": 14,
+    "thumb": "items/images/en/thumbs/grendel_prime_neuroptics_blueprint.c684407cdaea9bef16f0c7aa97c74369.128x128.png"
+  },
+  {
+    "item": "Harrow Prime Neuroptics Blueprint",
+    "slug": "harrow_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 2,
+    "online_sellers": 16,
+    "supply_and_demand_ratio": 15,
+    "thumb": "items/images/en/thumbs/harrow_prime_neuroptics.532d5a9a035beaca81c15bbaa4001a1d.128x128.png"
+  },
+  {
+    "item": "Harrow Prime Blueprint",
+    "slug": "harrow_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 25,
+    "supply_and_demand_ratio": 25,
+    "thumb": "items/images/en/thumbs/harrow_prime_blueprint.532d5a9a035beaca81c15bbaa4001a1d.128x128.png"
+  },
+  {
+    "item": "Hystrix Prime Barrel",
+    "slug": "hystrix_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 12,
+    "supply_and_demand_ratio": 12,
+    "thumb": "items/images/en/thumbs/hystrix_prime_barrel.1ac7d440197ca107e3df6646cb58a43d.128x128.png"
+  },
+  {
+    "item": "Hystrix Prime Blueprint",
+    "slug": "hystrix_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 1,
+    "online_sellers": 14,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/hystrix_prime_blueprint.1ac7d440197ca107e3df6646cb58a43d.128x128.png"
+  },
+  {
+    "item": "Magnus Prime Blueprint",
+    "slug": "magnus_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 3,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 12,
+    "thumb": "items/images/en/thumbs/magnus_prime_blueprint.0a344c24cc5add7707d6bb7c65e585b2.128x128.png"
+  },
+  {
+    "item": "Nautilus Prime Carapace",
+    "slug": "nautilus_prime_carapace",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 3,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/nautilus_prime_carapace.a81cadf3c1f6e67c92c188534ced77b2.128x128.webp"
+  },
+  {
+    "item": "Ninkondi Prime Chain",
+    "slug": "ninkondi_prime_chain",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 16,
+    "supply_and_demand_ratio": 16,
+    "thumb": "items/images/en/thumbs/ninkondi_prime_chain.d8516fa5fc9fe9518b6b9ec8fa59cb28.128x128.png"
+  },
+  {
+    "item": "Nyx Prime Chassis Blueprint",
+    "slug": "nyx_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 30,
+    "supply_and_demand_ratio": 30,
+    "thumb": "items/images/en/thumbs/nyx_prime_chassis.fd41c04c9e9bcc7e0e6963914f68f880.128x128.png"
+  },
+  {
+    "item": "Revenant Prime Neuroptics Blueprint",
+    "slug": "revenant_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 26,
+    "supply_and_demand_ratio": 26,
+    "thumb": "items/images/en/thumbs/revenant_prime_neuroptics_blueprint.469f99b4183a5dda7769b78b2cde6658.128x128.png"
+  },
+  {
+    "item": "Scourge Prime Blade",
+    "slug": "scourge_prime_blade",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 9,
+    "thumb": "items/images/en/thumbs/scourge_prime_blade.0a3ad76487e9722f613f6e57e3983cbd.128x128.png"
+  },
+  {
+    "item": "Scourge Prime Handle",
+    "slug": "scourge_prime_handle",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/scourge_prime_handle.0a3ad76487e9722f613f6e57e3983cbd.128x128.png"
+  },
+  {
+    "item": "Styanax Prime Blueprint",
+    "slug": "styanax_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/styanax_prime_blueprint.27f0de9e366d4a69ace940a8f927783d.128x128.webp"
+  },
+  {
+    "item": "Tatsu Prime Blade",
+    "slug": "tatsu_prime_blade",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/tatsu_prime_blade.d517fb4c89ed6076ddf26ffdb8efb88e.128x128.png"
+  },
+  {
+    "item": "Zephyr Prime Neuroptics Blueprint",
+    "slug": "zephyr_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 5,
+    "highest_buy": 0,
+    "online_sellers": 20,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/zephyr_prime_neuroptics.4ffc19dd100b3c182beef5f1ef3d337e.128x128.png"
+  },
+  {
+    "item": "Akarius Prime Link",
+    "slug": "akarius_prime_link",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 2,
+    "online_sellers": 35,
+    "supply_and_demand_ratio": 34,
+    "thumb": "items/images/en/thumbs/akarius_prime_link.9e88bceafe14482e1a01672c1c292fe1.128x128.png"
+  },
+  {
+    "item": "Akjagara Prime Blueprint",
+    "slug": "akjagara_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/akjagara_prime_blueprint.5ed111e5dcb3df5d57c5411849c113e4.128x128.png"
+  },
+  {
+    "item": "Baruuk Prime Chassis Blueprint",
+    "slug": "baruuk_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 30,
+    "supply_and_demand_ratio": 30,
+    "thumb": "items/images/en/thumbs/baruuk_prime_chassis_blueprint.90bcb486d7a5defe4a74c94acfebf6d0.128x128.png"
+  },
+  {
+    "item": "Baza Prime Receiver",
+    "slug": "baza_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 3,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 12,
+    "thumb": "items/images/en/thumbs/baza_prime_receiver.a5f9c94cee410a5af7726ee6b2fca2b5.128x128.png"
+  },
+  {
+    "item": "Braton Prime Receiver",
+    "slug": "braton_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 2,
+    "online_sellers": 10,
+    "supply_and_demand_ratio": 7,
+    "thumb": "items/images/en/thumbs/braton_prime_receiver.ae229642d6179ebfb1547ed7d976e749.128x128.png"
+  },
+  {
+    "item": "Bronco Prime Blueprint",
+    "slug": "bronco_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/bronco_prime_blueprint.aa5499a3b26806f1f26a987be9dcf0ca.128x128.png"
+  },
+  {
+    "item": "Cedo Prime Stock",
+    "slug": "cedo_prime_stock",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 1,
+    "online_sellers": 14,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/cedo_prime_stock.0c958533f82b78967afb8394ec7c9af9.128x128.webp"
+  },
+  {
+    "item": "Corufell Prime Blueprint",
+    "slug": "corufell_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 23,
+    "thumb": "items/images/en/thumbs/corufell_prime_blueprint.b60bcab54147f5d371493a9dcec47f72.128x128.webp"
+  },
+  {
+    "item": "Epitaph Prime Barrel",
+    "slug": "epitaph_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": 24,
+    "thumb": "items/images/en/thumbs/epitaph_prime_barrel.a81cadf3c1f6e67c92c188534ced77b2.128x128.webp"
+  },
+  {
+    "item": "Epitaph Prime Blueprint",
+    "slug": "epitaph_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 20,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/epitaph_prime_blueprint.a81cadf3c1f6e67c92c188534ced77b2.128x128.webp"
+  },
+  {
+    "item": "Gauss Prime Blueprint",
+    "slug": "gauss_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 28,
+    "supply_and_demand_ratio": 28,
+    "thumb": "items/images/en/thumbs/gauss_prime_blueprint.df5aa569d863730a4de767fd449c107e.128x128.png"
+  },
+  {
+    "item": "Hikou Prime Blueprint",
+    "slug": "hikou_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 11,
+    "supply_and_demand_ratio": 11,
+    "thumb": "items/images/en/thumbs/hikou_prime_blueprint.cd5cefce60a4e85c15614139a8ee9400.128x128.png"
+  },
+  {
+    "item": "Hildryn Prime Systems Blueprint",
+    "slug": "hildryn_prime_systems_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": 24,
+    "thumb": "items/images/en/thumbs/hildryn_prime_systems_blueprint.7e3f1cd4b94baa590dde37cd0ad0ba9e.128x128.png"
+  },
+  {
+    "item": "Inaros Prime Chassis Blueprint",
+    "slug": "inaros_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": 24,
+    "thumb": "items/images/en/thumbs/inaros_prime_chassis.58fc170fbf04332e7d541a615c198b41.128x128.png"
+  },
+  {
+    "item": "Kronen Prime Blueprint",
+    "slug": "kronen_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/kronen_prime_blueprint.09023145e06199878b94a9c664e95ce7.128x128.png"
+  },
+  {
+    "item": "Lavos Prime Neuroptics Blueprint",
+    "slug": "lavos_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 3,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/lavos_prime_neuroptics_blueprint.b50879ee28eb0c9effda56dadca76c86.128x128.webp"
+  },
+  {
+    "item": "Nagantaka Prime Receiver",
+    "slug": "nagantaka_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 2,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/nagantaka_prime_receiver.f1af5a1cf53058c86df2c4969f37ea27.128x128.png"
+  },
+  {
+    "item": "Revenant Prime Chassis Blueprint",
+    "slug": "revenant_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/revenant_prime_chassis_blueprint.469f99b4183a5dda7769b78b2cde6658.128x128.png"
+  },
+  {
+    "item": "Sevagoth Prime Blueprint",
+    "slug": "sevagoth_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": 24,
+    "thumb": "items/images/en/thumbs/sevagoth_prime_blueprint.a81cadf3c1f6e67c92c188534ced77b2.128x128.webp"
+  },
+  {
+    "item": "Tipedo Prime Blueprint",
+    "slug": "tipedo_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 11,
+    "supply_and_demand_ratio": 11,
+    "thumb": "items/images/en/thumbs/tipedo_prime_blueprint.fd4fdcee6ab035eddce9a802ff091cfd.128x128.png"
+  },
+  {
+    "item": "Trumna Prime Stock",
+    "slug": "trumna_prime_stock",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 2,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 16,
+    "thumb": "items/images/en/thumbs/trumna_prime_stock.ccbe6544b4b41bb246fee4f68fe4d371.128x128.webp"
+  },
+  {
+    "item": "Venka Prime Blueprint",
+    "slug": "venka_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 4,
+    "highest_buy": 0,
+    "online_sellers": 15,
+    "supply_and_demand_ratio": 15,
+    "thumb": "items/images/en/thumbs/venka_prime_blueprint.123cb62ab1e8a4edd78997a256cf1e7f.128x128.png"
+  },
+  {
+    "item": "Akbolto Prime Blueprint",
+    "slug": "akbolto_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 0,
+    "online_sellers": 9,
+    "supply_and_demand_ratio": 9,
+    "thumb": "items/images/en/thumbs/akbolto_prime_blueprint.fdb7b0be60ed776a1ba1d800d7cda22b.128x128.png"
+  },
+  {
+    "item": "Akbronco Prime Link",
+    "slug": "akbronco_prime_link",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 2,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/akbronco_prime_link.34b5a7f99e5f8c15cc2039a76c725069.128x128.png"
+  },
+  {
+    "item": "Athodai Prime Receiver",
+    "slug": "athodai_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 2,
+    "online_sellers": 22,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/athodai_prime_receiver.481c252cb75a8c0c0ff351c65688a3e4.128x128.webp"
+  },
+  {
+    "item": "Euphona Prime Blueprint",
+    "slug": "euphona_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 0,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/euphona_prime_blueprint.6a18cc50c57ac13c3203e872baf85a8d.128x128.png"
+  },
+  {
+    "item": "Gauss Prime Chassis Blueprint",
+    "slug": "gauss_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 0,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/gauss_prime_chassis_blueprint.df5aa569d863730a4de767fd449c107e.128x128.png"
+  },
+  {
+    "item": "Quassus Prime Handle",
+    "slug": "quassus_prime_handle",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 3,
+    "online_sellers": 15,
+    "supply_and_demand_ratio": 14,
+    "thumb": "items/images/en/thumbs/quassus_prime_handle.e2d3b6fc89126a4d513be40752388c0e.128x128.webp"
+  },
+  {
+    "item": "Tenora Prime Blueprint",
+    "slug": "tenora_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 0,
+    "online_sellers": 13,
+    "supply_and_demand_ratio": 13,
+    "thumb": "items/images/en/thumbs/tenora_prime_blueprint.cdda299ba3526be64a78df20883fd173.128x128.png"
+  },
+  {
+    "item": "Xaku Prime Neuroptics Blueprint",
+    "slug": "xaku_prime_neuroptics_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 0,
+    "online_sellers": 27,
+    "supply_and_demand_ratio": 27,
+    "thumb": "items/images/en/thumbs/xaku_prime_neuroptics_blueprint.caeeda2f9eec158d19fd76d7631fa5de.128x128.webp"
+  },
+  {
+    "item": "Velox Prime Blueprint",
+    "slug": "velox_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 0,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/velox_prime_blueprint.bc5a5e03386043e26ec2a69b90cc0cad.128x128.png"
+  },
+  {
+    "item": "Yareli Prime Blueprint",
+    "slug": "yareli_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 3,
+    "highest_buy": 1,
+    "online_sellers": 39,
+    "supply_and_demand_ratio": 38,
+    "thumb": "items/images/en/thumbs/yareli_prime_blueprint.80badf98bdde8e0c47cac61aa6149ea0.128x128.webp"
+  },
+  {
+    "item": "Acceltra Prime Blueprint",
+    "slug": "acceltra_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 16,
+    "supply_and_demand_ratio": 16,
+    "thumb": "items/images/en/thumbs/acceltra_prime_blueprint.b826cc938ba700ff8d8f07d2b38051f7.128x128.png"
+  },
+  {
+    "item": "Afuris Prime Blueprint",
+    "slug": "afuris_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 15,
+    "supply_and_demand_ratio": 15,
+    "thumb": "items/images/en/thumbs/afuris_prime_blueprint.bfdca7167652c5c2d474ac75ea3af595.128x128.png"
+  },
+  {
+    "item": "Akbronco Prime Blueprint",
+    "slug": "akbronco_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/akbronco_prime_blueprint.34b5a7f99e5f8c15cc2039a76c725069.128x128.png"
+  },
+  {
+    "item": "Alternox Prime Barrel",
+    "slug": "alternox_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 2,
+    "online_sellers": 20,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/alternox_prime_barrel.ca0e1c78e73fbc6edd38586b28ef82d1.128x128.webp"
+  },
+  {
+    "item": "Bronco Prime Receiver",
+    "slug": "bronco_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 10,
+    "supply_and_demand_ratio": 10,
+    "thumb": "items/images/en/thumbs/bronco_prime_receiver.aa5499a3b26806f1f26a987be9dcf0ca.128x128.png"
+  },
+  {
+    "item": "Caliban Prime Chassis Blueprint",
+    "slug": "caliban_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 40,
+    "supply_and_demand_ratio": 40,
+    "thumb": ""
+  },
+  {
+    "item": "Caliban Prime Blueprint",
+    "slug": "caliban_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 2,
+    "online_sellers": 37,
+    "supply_and_demand_ratio": 34,
+    "thumb": ""
+  },
+  {
+    "item": "Cedo Prime Receiver",
+    "slug": "cedo_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 2,
+    "online_sellers": 22,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/cedo_prime_receiver.0c958533f82b78967afb8394ec7c9af9.128x128.webp"
+  },
+  {
+    "item": "Daikyu Prime Lower Limb",
+    "slug": "daikyu_prime_lower_limb",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 2,
+    "online_sellers": 20,
+    "supply_and_demand_ratio": 18,
+    "thumb": "items/images/en/thumbs/daikyu_prime_lower_limb.56987b8ec6a151a7dc61a753674d018f.128x128.webp"
+  },
+  {
+    "item": "Daikyu Prime String",
+    "slug": "daikyu_prime_string",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 12,
+    "supply_and_demand_ratio": 12,
+    "thumb": "items/images/en/thumbs/daikyu_prime_string.56987b8ec6a151a7dc61a753674d018f.128x128.webp"
+  },
+  {
+    "item": "Daikyu Prime Upper Limb",
+    "slug": "daikyu_prime_upper_limb",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 2,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": 21,
+    "thumb": "items/images/en/thumbs/daikyu_prime_upper_limb.56987b8ec6a151a7dc61a753674d018f.128x128.webp"
+  },
+  {
+    "item": "Daikyu Prime Blueprint",
+    "slug": "daikyu_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/daikyu_prime_blueprint.56987b8ec6a151a7dc61a753674d018f.128x128.webp"
+  },
+  {
+    "item": "Dual Zoren Prime Handle",
+    "slug": "dual_zoren_prime_handle",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 26,
+    "supply_and_demand_ratio": 26,
+    "thumb": "items/images/en/thumbs/dual_zoren_prime_handle.d98ec2f1e8178524255002d3f248089f.128x128.webp"
+  },
+  {
+    "item": "Kompressa Prime Receiver",
+    "slug": "kompressa_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 27,
+    "supply_and_demand_ratio": 27,
+    "thumb": "items/images/en/thumbs/kompressa_prime_reciever.5a08eed489a41bc8482f21bdabea7637.128x128.webp"
+  },
+  {
+    "item": "Lavos Prime Chassis Blueprint",
+    "slug": "lavos_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 26,
+    "supply_and_demand_ratio": 26,
+    "thumb": "items/images/en/thumbs/lavos_prime_chassis_blueprint.b50879ee28eb0c9effda56dadca76c86.128x128.webp"
+  },
+  {
+    "item": "Lex Prime Blueprint",
+    "slug": "lex_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 1,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 20,
+    "thumb": "items/images/en/thumbs/lex_prime_blueprint.13776cf63dfd68968067b517184a6ac0.128x128.png"
+  },
+  {
+    "item": "Trumna Prime Blueprint",
+    "slug": "trumna_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 19,
+    "supply_and_demand_ratio": 19,
+    "thumb": "items/images/en/thumbs/trumna_prime_blueprint.ccbe6544b4b41bb246fee4f68fe4d371.128x128.webp"
+  },
+  {
+    "item": "Vadarya Prime Barrel",
+    "slug": "vadarya_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 2,
+    "online_sellers": 21,
+    "supply_and_demand_ratio": 19,
+    "thumb": ""
+  },
+  {
+    "item": "Vadarya Prime Receiver",
+    "slug": "vadarya_prime_receiver",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 2,
+    "online_sellers": 23,
+    "supply_and_demand_ratio": 19,
+    "thumb": ""
+  },
+  {
+    "item": "Yareli Prime Chassis Blueprint",
+    "slug": "yareli_prime_chassis_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 2,
+    "highest_buy": 0,
+    "online_sellers": 32,
+    "supply_and_demand_ratio": 32,
+    "thumb": "items/images/en/thumbs/yareli_prime_chassis_blueprint.80badf98bdde8e0c47cac61aa6149ea0.128x128.webp"
+  },
+  {
+    "item": "Cedo Prime Barrel",
+    "slug": "cedo_prime_barrel",
+    "is_full_set": false,
+    "lowest_plat": 1,
+    "highest_buy": 2,
+    "online_sellers": 24,
+    "supply_and_demand_ratio": 22,
+    "thumb": "items/images/en/thumbs/cedo_prime_barrel.0c958533f82b78967afb8394ec7c9af9.128x128.webp"
+  },
+  {
+    "item": "Fang Prime Handle",
+    "slug": "fang_prime_handle",
+    "is_full_set": false,
+    "lowest_plat": 1,
+    "highest_buy": 0,
+    "online_sellers": 17,
+    "supply_and_demand_ratio": 17,
+    "thumb": "items/images/en/thumbs/fang_prime_handle.13b0c690a76382d0fbdebe84e4c509db.128x128.png"
+  },
+  {
+    "item": "Kompressa Prime Blueprint",
+    "slug": "kompressa_prime_blueprint",
+    "is_full_set": false,
+    "lowest_plat": 1,
+    "highest_buy": 0,
+    "online_sellers": 16,
+    "supply_and_demand_ratio": 16,
+    "thumb": "items/images/en/thumbs/kompressa_prime_blueprint.5a08eed489a41bc8482f21bdabea7637.128x128.webp"
+  }
+]

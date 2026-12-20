@@ -1,0 +1,24 @@
+# Warframe Inventory Reader - Python dependencies
+#
+# IMPORTANT: install the CUDA build of torch/torchvision FIRST, otherwise pip
+# will pull the CPU-only wheels and GPU OCR will silently fall back to CPU:
+#
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+#
+# Then install everything else:
+#
+#   pip install -r requirements.txt
+#
+# (torch/torchvision below will already be satisfied by the CUDA install.)
+# If you don't have an NVIDIA GPU, skip the CUDA step - CPU mode still works,
+# just slower.
+
+requests
+mss
+numpy
+easyocr
+keyboard
+rapidfuzz
+torch
+torchvision
+pillow
