@@ -48,11 +48,8 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt -r requirements-cpu.txt
 ```
 
-Then run the app:
+Then run the app by opening the bat file accordingly to your GPU/CPU set up
 
-```
-python program_window.py
-```
 
 The first scan downloads the OCR recognition models (~100 MB) — later runs
 reuse them.
@@ -96,8 +93,7 @@ python build_portable.py --variant all
 ```
 
 Output lands in `dist/`. **For releases, publish
-`dist/WarframeInventoryReader-win64.zip`** — a single asset under GitHub's
-2 GiB limit containing two launchers:
+`dist/WarframeInventoryReader-win64.zip`**
 
 - `run.bat` — CPU mode, works immediately (slower OCR)
 - `run_gpu.bat` — for NVIDIA GPUs: detects missing CUDA torch, downloads it
