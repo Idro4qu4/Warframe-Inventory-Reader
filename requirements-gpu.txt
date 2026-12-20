@@ -1,0 +1,14 @@
+# NVIDIA GPU install (CUDA torch - much faster OCR)
+#
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+#   pip install -r requirements.txt -r requirements-gpu.txt
+#
+# Requires an NVIDIA GPU with a recent driver. cu132 needs driver >= ~528;
+# if install fails, try cu124 or cu126 from the same index URL pattern.
+# Install torch FIRST: if a CPU torch is already present, pip will keep it.
+
+-r requirements.txt
+
+# Already satisfied by the index-url install above; listed for clarity.
+torch
+torchvision

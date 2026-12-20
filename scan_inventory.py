@@ -53,6 +53,7 @@ RATE_LIMIT_SLEEP = 0.35
 # ---------------------------------------------------------------------------
 
 _reader = None
+_reader_device = None
 _catalog_cache = None
 _set_cache = None
 
@@ -79,12 +80,27 @@ def _save_set_cache():
         pass
 
 
-def _get_reader():
-    """Return a cached easyocr.Reader, creating it on first use."""
-    global _reader
-    if _reader is None:
+def _resolve_gpu_flag(device):
+    """Map an ocr_device choice ('auto'/'gpu'/'cpu') to easyocr's gpu flag."""
+    if device == "cpu":
+        return False
+    if device == "gpu":
+        return True
+    # auto: use CUDA if the installed torch supports it
+    try:
+        import torch
+        return torch.cuda.is_available()
+    except Exception:
+        return False
+
+
+def _get_reader(device="auto"):
+    """Return a cached easyocr.Reader for the given device, creating it on first use."""
+    global _reader, _reader_device
+    if _reader is None or _reader_device != device:
         import easyocr
-        _reader = easyocr.Reader(['en'], gpu=True)
+        _reader = easyocr.Reader(['en'], gpu=_resolve_gpu_flag(device))
+        _reader_device = device
     return _reader
 
 
@@ -196,7 +212,8 @@ def _make_logger(log_callback):
 # Core scanning pipeline
 # ---------------------------------------------------------------------------
 
-def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
+def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None,
+             ocr_device="auto"):
     """Run the inventory scanner.
 
     Args:
@@ -205,6 +222,7 @@ def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
         region: optional dict with top/left/width/height for the screen crop;
                defaults to DEFAULT_REGION.
         pause_event: optional threading.Event; while set, OCR capture pauses.
+        ocr_device: 'auto', 'gpu', or 'cpu' - selects the easyocr device.
 
     Returns:
         list of priced result dicts (also saved to raw_inventory.json).
@@ -238,9 +256,9 @@ def run_scan(stop_event=None, log_callback=None, region=None, pause_event=None):
     official_names = list(item_lookup.keys())
     log(f"Loaded {len(official_names)} tradeable items.")
 
-    # 2. Initialize OCR reader (cached between runs)
-    log("Initializing OCR reader...")
-    reader = _get_reader()
+    # 2. Initialize OCR reader (cached between runs, per device)
+    log(f"Initializing OCR reader ({ocr_device})...")
+    reader = _get_reader(ocr_device)
 
     # 3. Screen crop box (custom-calibrated or default)
     INVENTORY_REGION = region or DEFAULT_REGION

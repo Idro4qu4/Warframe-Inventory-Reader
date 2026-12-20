@@ -1,0 +1,13 @@
+# CPU-only install (works everywhere, slower OCR)
+#
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt -r requirements-cpu.txt
+#
+# Install torch FIRST: if plain PyPI torch is already present, pip will keep
+# it and the CPU build below will be skipped.
+
+-r requirements.txt
+
+# Already satisfied by the index-url install above; listed for clarity.
+torch
+torchvision

@@ -11,7 +11,13 @@ widgets so refreshes only create/update what changed.
 """
 
 import json
+import os
+import sys
 import threading
+
+# Ensure the app directory is importable when running from the portable
+# bundle (embeddable Python does not put the script dir on sys.path)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -71,6 +77,7 @@ class ProgramWindow:
         self._region = self._load_region()          # custom OCR crop box or None
         self.pause_event = None                     # set = OCR capture paused
         self.current_theme = self._load_theme()
+        self.ocr_device = self._load_ocr_device()   # 'auto' | 'gpu' | 'cpu'
 
         self.scan_results = []                      # latest priced results
         self._items_results = []                    # results backing the Items tab
@@ -242,6 +249,26 @@ class ProgramWindow:
         ).pack(side=tk.LEFT)
         self._update_region_label()
 
+        tk.Label(settings_frame, text="OCR Device:", font=("Arial", 12, "bold")).grid(
+            row=2, column=0, sticky="w", pady=8
+        )
+        self.device_var = tk.StringVar(value=self.ocr_device)
+        device_box = ttk.Combobox(
+            settings_frame,
+            textvariable=self.device_var,
+            values=["auto", "gpu", "cpu"],
+            state="readonly",
+            width=20
+        )
+        device_box.grid(row=2, column=1, sticky="w", padx=10, pady=8)
+        device_box.bind("<<ComboboxSelected>>", self.on_device_change)
+
+        tk.Label(
+            settings_frame,
+            text="auto uses GPU if CUDA torch is installed; takes effect on the next scan.",
+            font=("Arial", 9), fg="#888888"
+        ).grid(row=3, column=0, columnspan=3, sticky="w", pady=(0, 8))
+
     # ------------------------------------------------------------------
     # Settings persistence (settings.json)
     # ------------------------------------------------------------------
@@ -271,6 +298,14 @@ class ProgramWindow:
 
     def _save_theme(self, theme):
         self._save_setting("theme", theme)
+
+    def _load_ocr_device(self):
+        device = self._load_settings().get("ocr_device")
+        return device if device in ("auto", "gpu", "cpu") else "auto"
+
+    def on_device_change(self, event=None):
+        self.ocr_device = self.device_var.get()
+        self._save_setting("ocr_device", self.ocr_device)
 
     def _load_region(self):
         """Return the calibrated scan region dict, or None for the default."""
@@ -473,6 +508,7 @@ class ProgramWindow:
                 log_callback=lambda msg: self.root.after(0, self.append_log, msg),
                 region=self._region,
                 pause_event=self.pause_event,
+                ocr_device=self.ocr_device,
             )
             self.scan_results = results or []
         except Exception as e:

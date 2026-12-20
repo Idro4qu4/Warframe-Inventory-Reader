@@ -22,31 +22,37 @@ with item icons, full-set detection, themes, and manual item lookup.
 
 - Windows
 - Python 3.10+
-- Optional but recommended: NVIDIA GPU + CUDA-capable PyTorch (big OCR speedup)
+- NVIDIA GPU + CUDA driver (optional — see GPU install below for a large OCR
+  speedup; CPU mode works everywhere)
 
 ## Installation
 
-1. Install the **CUDA build of PyTorch** first (skipping this gives you the
-   slow CPU-only build):
+Pick the torch build that matches your hardware — **install torch FIRST**,
+before the other dependencies, or pip will keep whichever torch is already
+present.
 
-   ```
-   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
-   ```
+**GPU (NVIDIA + CUDA driver — recommended, much faster OCR):**
 
-   (Use `cu126`/`cu128` instead if `cu132` wheels aren't available for your
-   setup. No NVIDIA GPU? Skip this step — CPU mode works, just slower.)
+```
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+pip install -r requirements.txt -r requirements-gpu.txt
+```
 
-2. Install the remaining dependencies:
+If `cu132` wheels fail on your driver, try `cu124` or `cu126` in the same
+URL. Requires driver ~528 or newer.
 
-   ```
-   pip install -r requirements.txt
-   ```
+**CPU (no NVIDIA GPU, or you want the smallest install):**
 
-3. Run the app:
+```
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt -r requirements-cpu.txt
+```
 
-   ```
-   python program_window.py
-   ```
+Then run the app:
+
+```
+python program_window.py
+```
 
    The first scan downloads the OCR recognition models (~100 MB) — later runs
    reuse them.
@@ -64,6 +70,9 @@ with item icons, full-set detection, themes, and manual item lookup.
 ### Settings tab
 
 - **Theme** — Light / Dark / Warframe.
+- **OCR Device** — `auto` (GPU if CUDA torch is installed, else CPU), `gpu`,
+  or `cpu`. `gpu` on a machine without CUDA torch falls back to CPU.
+  Applies on the next scan.
 - **Scan Region** — click **Calibrate**, then drag a rectangle over the
   inventory grid on screen (Esc or right-click cancels). The region is saved
   to `settings.json`. **Reset** restores the built-in default.
@@ -74,6 +83,30 @@ Type an item name in the Items tab and press Enter/Add — the app fuzzy-matches
 it against the tradeable items list, fetches the live price, and saves it to
 `raw_inventory.json`.
 
+## Portable builds (no Python install required)
+
+`build_portable.py` produces self-contained bundles with the Python embeddable
+distro + all dependencies — users just unzip and double-click `run.bat`:
+
+```
+python build_portable.py --variant cpu   # ~0.35 GB zip
+python build_portable.py --variant gpu   # ~4-5 GB zip (CUDA torch)
+python build_portable.py --variant all
+```
+
+Output lands in `dist/WarframeInventoryReader-{cpu,gpu}.zip`. Each bundle
+contains `python/` (embedded interpreter + packages), the app source, and
+`run.bat` which launches the GUI with `pythonw.exe` (no console window).
+
+Notes:
+
+- The GPU bundle needs an NVIDIA GPU + recent driver; the CPU bundle works
+  everywhere but OCR is much slower.
+- First scan downloads ~100 MB of OCR models to `%USERPROFILE%\.EasyOCR`.
+- `settings.json` / `raw_inventory.json` are created next to `run.bat`, so
+  unzip to a writable folder (e.g. Documents), not Program Files.
+- Rebuilds reuse the cached Python embed zip in `.build_cache/`.
+
 ## Files
 
 | File | Purpose |
@@ -81,7 +114,7 @@ it against the tradeable items list, fetches the live price, and saves it to
 | `program_window.py` | tkinter GUI (Scanner / Items / Settings tabs) |
 | `scan_inventory.py` | OCR capture, item matching, Warframe.market API |
 | `raw_inventory.json` | persisted item list with prices and icon paths |
-| `settings.json` | theme + calibrated scan region |
+| `settings.json` | theme, OCR device, calibrated scan region |
 
 ## Notes
 
