@@ -13,7 +13,9 @@ widgets so refreshes only create/update what changed.
 import json
 import os
 import sys
+import tempfile
 import threading
+from pathlib import Path
 
 # Ensure the app directory is importable when running from the portable
 # bundle (embeddable Python does not put the script dir on sys.path)
@@ -30,6 +32,7 @@ except Exception:
     pass
 
 import scan_inventory
+import updater
 
 SETTINGS_PATH = "settings.json"
 
@@ -70,8 +73,10 @@ THEMES = {
 class ProgramWindow:
     def __init__(self):
         self.root = tk.Tk()
-        self.root.title("Warframe Inventory Reader")
+        self.root.title(f"Warframe Inventory Reader v{updater.APP_VERSION}")
         self.root.geometry("900x650")
+        self._update_checking = False
+        self._pending_update = None               # release info awaiting download
 
         # ---- State ----
         self._region = self._load_region()          # custom OCR crop box or None
@@ -99,6 +104,7 @@ class ProgramWindow:
 
         self.apply_theme(self.current_theme)
         self._load_initial_items()
+        self.check_updates(manual=False)  # silent background check
 
     # ------------------------------------------------------------------
     # UI construction
@@ -268,6 +274,25 @@ class ProgramWindow:
             text="auto uses GPU if CUDA torch is installed; takes effect on the next scan.",
             font=("Arial", 9), fg="#888888"
         ).grid(row=3, column=0, columnspan=3, sticky="w", pady=(0, 8))
+
+        tk.Label(settings_frame, text="Updates:", font=("Arial", 12, "bold")).grid(
+            row=4, column=0, sticky="w", pady=8
+        )
+        tk.Label(
+            settings_frame, text=f"v{updater.APP_VERSION}", font=("Arial", 10)
+        ).grid(row=4, column=1, sticky="w", padx=10, pady=8)
+        tk.Button(
+            settings_frame, text="Check for Updates",
+            command=lambda: self.check_updates(manual=True),
+            bg="#4CAF50", fg="white", font=("Arial", 10, "bold")
+        ).grid(row=4, column=2, sticky="w", padx=10, pady=8)
+
+        self.update_status_label = tk.Label(
+            settings_frame, text="", font=("Arial", 9), fg="#888888"
+        )
+        self.update_status_label.grid(
+            row=5, column=0, columnspan=3, sticky="w", pady=(0, 8)
+        )
 
     # ------------------------------------------------------------------
     # Settings persistence (settings.json)
@@ -805,6 +830,106 @@ class ProgramWindow:
         ).pack(side=tk.RIGHT, padx=(10, 0))
 
         return card
+
+    # ------------------------------------------------------------------
+    # Self-updates (GitHub releases)
+    # ------------------------------------------------------------------
+
+    def _set_update_status(self, text):
+        self.update_status_label.config(text=text)
+
+    def check_updates(self, manual=False):
+        """Check GitHub for a newer release in a background thread."""
+        if self._update_checking:
+            return
+        self._update_checking = True
+        if manual:
+            self._set_update_status("Checking for updates...")
+
+        def work():
+            info = updater.check_latest()
+            self.root.after(
+                0, lambda: self._on_update_check(info, manual)
+            )
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_update_check(self, info, manual):
+        self._update_checking = False
+        if info is None:
+            if manual:
+                self._set_update_status("")
+                messagebox.showerror(
+                    "Update Check",
+                    "Couldn't reach GitHub. Check your connection and try again."
+                )
+            return
+
+        if not updater.is_newer(info["tag"]):
+            if manual:
+                self._set_update_status("")
+                messagebox.showinfo(
+                    "Up to Date",
+                    f"You're running the latest version (v{updater.APP_VERSION})."
+                )
+            return
+
+        self._pending_update = info
+        self._set_update_status(f"Update available: {info['tag']}")
+        notes = (info["body"] or "")[:500]
+        if messagebox.askyesno(
+            "Update Available",
+            f"{info['name']} is available (you're on v{updater.APP_VERSION}).\n\n"
+            f"{notes}\n\nDownload and install now?"
+        ):
+            self.download_update(info)
+
+    def download_update(self, info):
+        """Download the release zip, apply it, then offer a restart."""
+        if not info.get("asset_url"):
+            self._set_update_status("No download available for this release.")
+            return
+        self._set_update_status("Downloading update...")
+
+        def work():
+            try:
+                with tempfile.TemporaryDirectory() as tmp:
+                    zip_path = Path(tmp) / "update.zip"
+                    updater.download_asset(
+                        info["asset_url"],
+                        zip_path,
+                        progress_cb=lambda f: self.root.after(
+                            0,
+                            lambda f=f: self._set_update_status(
+                                f"Downloading update... {f:.0%}"
+                            ),
+                        ),
+                    )
+                    replaced = updater.apply_update(
+                        zip_path, updater.bundle_dir()
+                    )
+                self.root.after(
+                    0, lambda: self._on_update_done(info, len(replaced))
+                )
+            except Exception as e:
+                self.root.after(
+                    0,
+                    lambda: (
+                        self._set_update_status(""),
+                        messagebox.showerror("Update Failed", str(e)),
+                    ),
+                )
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_update_done(self, info, file_count):
+        self._pending_update = None
+        self._set_update_status(f"Updated to {info['tag']} - restart to apply.")
+        if messagebox.askyesno(
+            "Update Installed",
+            f"Updated {file_count} files to {info['tag']}.\n\nRestart now?"
+        ):
+            updater.relaunch()
 
     # ------------------------------------------------------------------
     # Window lifecycle

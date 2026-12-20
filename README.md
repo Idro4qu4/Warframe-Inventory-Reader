@@ -111,6 +111,13 @@ Notes:
 - First scan downloads ~100 MB of OCR models to `%USERPROFILE%\.EasyOCR`.
 - Rebuilds reuse the cached Python embed zip in `.build_cache/`.
 
+### Self-updates
+
+The app checks GitHub Releases on startup (and via **Settings → Check for
+Updates**) and can download + apply new versions in place — only the `.py`
+files are replaced, then it offers a restart. Releases that change
+dependencies should say so in the release notes (full re-download needed).
+
 ## Files
 
 | File | Purpose |
@@ -118,6 +125,7 @@ Notes:
 | `program_window.py` | tkinter GUI (Scanner / Items / Settings tabs) |
 | `scan_inventory.py` | OCR capture, item matching, Warframe.market API |
 | `build_portable.py` | builds the self-contained `dist/` bundles |
+| `updater.py` | self-update check/apply; bump `APP_VERSION` per release |
 | `requirements*.txt` | CPU/GPU dependency sets |
 | `raw_inventory.json` | persisted item list with prices and icon paths |
 | `settings.json` | theme, OCR device, calibrated scan region |

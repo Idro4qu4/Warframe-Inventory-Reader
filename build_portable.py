@@ -42,7 +42,7 @@ VARIANTS = {
 }
 
 # Files copied from the repo into each bundle root
-APP_FILES = ["program_window.py", "scan_inventory.py"]
+APP_FILES = ["program_window.py", "scan_inventory.py", "updater.py"]
 
 RUN_BAT = """@echo off
 cd /d "%~dp0"
