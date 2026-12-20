@@ -54,8 +54,8 @@ Then run the app:
 python program_window.py
 ```
 
-   The first scan downloads the OCR recognition models (~100 MB) — later runs
-   reuse them.
+The first scan downloads the OCR recognition models (~100 MB) — later runs
+reuse them.
 
 ## Usage
 
@@ -83,28 +83,36 @@ Type an item name in the Items tab and press Enter/Add — the app fuzzy-matches
 it against the tradeable items list, fetches the live price, and saves it to
 `raw_inventory.json`.
 
-## Portable builds (no Python install required)
+## Portable build (no Python install required)
 
-`build_portable.py` produces self-contained bundles with the Python embeddable
-distro + all dependencies — users just unzip and double-click `run.bat`:
+`build_portable.py` produces a self-contained bundle with the Python
+embeddable distro + CPU torch + all dependencies — users just unzip and
+double-click a launcher:
 
 ```
-python build_portable.py --variant cpu   # ~0.35 GB zip
-python build_portable.py --variant gpu   # ~4-5 GB zip (CUDA torch)
+python build_portable.py --variant cpu   # ~0.35 GB zip (the release asset)
+python build_portable.py --variant gpu   # ~2.3 GB zip (optional, local use)
 python build_portable.py --variant all
 ```
 
-Output lands in `dist/WarframeInventoryReader-{cpu,gpu}.zip`. Each bundle
-contains `python/` (embedded interpreter + packages), the app source, and
-`run.bat` which launches the GUI with `pythonw.exe` (no console window).
+Output lands in `dist/`. **For releases, publish
+`dist/WarframeInventoryReader-win64.zip`** — a single asset under GitHub's
+2 GiB limit containing two launchers:
+
+- `run.bat` — CPU mode, works immediately (slower OCR)
+- `run_gpu.bat` — for NVIDIA GPUs: detects missing CUDA torch, downloads it
+  once via the bundle's own pip (~3 GB, persists in the bundle), then
+  launches. Falls back to CPU mode if the install fails.
+
+Each bundle contains `python/` (embedded interpreter + packages), the app
+source, and the launchers. `pythonw.exe` is used so no console window
+appears; `run_gpu.bat` keeps a console visible during the one-time download.
 
 Notes:
 
-- The GPU bundle needs an NVIDIA GPU + recent driver; the CPU bundle works
-  everywhere but OCR is much slower.
+- `settings.json` / `raw_inventory.json` are created next to the launchers,
+  so unzip to a writable folder (e.g. Documents), not Program Files.
 - First scan downloads ~100 MB of OCR models to `%USERPROFILE%\.EasyOCR`.
-- `settings.json` / `raw_inventory.json` are created next to `run.bat`, so
-  unzip to a writable folder (e.g. Documents), not Program Files.
 - Rebuilds reuse the cached Python embed zip in `.build_cache/`.
 
 ## Files
@@ -113,6 +121,8 @@ Notes:
 |---|---|
 | `program_window.py` | tkinter GUI (Scanner / Items / Settings tabs) |
 | `scan_inventory.py` | OCR capture, item matching, Warframe.market API |
+| `build_portable.py` | builds the self-contained `dist/` bundles |
+| `requirements*.txt` | CPU/GPU dependency sets |
 | `raw_inventory.json` | persisted item list with prices and icon paths |
 | `settings.json` | theme, OCR device, calibrated scan region |
 

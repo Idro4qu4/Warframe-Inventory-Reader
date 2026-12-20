@@ -49,11 +49,36 @@ cd /d "%~dp0"
 start "" "%~dp0python\\pythonw.exe" "%~dp0program_window.py"
 """
 
-BUNDLE_README = """Warframe Inventory Reader ({variant} build)
+# GPU launcher: installs CUDA torch into the bundle on first run (~3 GB
+# one-time download), then starts the GUI. CPU torch stays untouched if the
+# user later runs run.bat.
+RUN_GPU_BAT = """@echo off
+cd /d "%~dp0"
 
-Double-click run.bat to start.
+"%~dp0python\\python.exe" -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 1)"
+if errorlevel 1 (
+    echo CUDA torch not found - downloading GPU build (~3 GB, one-time)...
+    "%~dp0python\\python.exe" -m pip install --no-cache-dir --upgrade torch torchvision --index-url https://download.pytorch.org/whl/cu132
+    if errorlevel 1 (
+        echo GPU install failed - launch CPU mode instead?
+        pause
+        start "" "%~dp0python\\pythonw.exe" "%~dp0program_window.py"
+        exit /b
+    )
+)
 
-- settings.json / raw_inventory.json are created next to run.bat on first use
+start "" "%~dp0python\\pythonw.exe" "%~dp0program_window.py"
+"""
+
+BUNDLE_README = """Warframe Inventory Reader
+
+- run.bat      - CPU mode (works immediately, slower OCR)
+- run_gpu.bat  - NVIDIA GPU mode; downloads CUDA torch (~3 GB) on first run,
+                 then starts the app. One-time download per bundle.
+
+Double-click either to start. settings.json / raw_inventory.json are created
+next to the .bat files on first use.
+
 - The first scan downloads ~100 MB of OCR models to %%USERPROFILE%%\\.EasyOCR
 - If Windows SmartScreen warns, click "More info" -> "Run anyway"
 """
@@ -153,10 +178,9 @@ def assemble_bundle(variant: str):
     for fname in APP_FILES:
         shutil.copy2(ROOT / fname, bundle / fname)
 
-    (bundle / "run.bat").write_text(RUN_BAT.format(), encoding="utf-8")
-    (bundle / "README.txt").write_text(
-        BUNDLE_README.format(variant=variant.upper()), encoding="utf-8"
-    )
+    (bundle / "run.bat").write_text(RUN_BAT, encoding="utf-8")
+    (bundle / "run_gpu.bat").write_text(RUN_GPU_BAT, encoding="utf-8")
+    (bundle / "README.txt").write_text(BUNDLE_README, encoding="utf-8")
     return bundle
 
 
