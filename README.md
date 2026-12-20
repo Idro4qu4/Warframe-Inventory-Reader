@@ -129,3 +129,5 @@ Notes:
 - The F8 hotkey is global — it toggles scanning even when the app isn't
   focused.
 - Calibration covers the primary monitor only.
+
+This is a fan tool, not affiliated with Digital Extremes, nor with the developers of Warframe Market.
