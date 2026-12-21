@@ -165,17 +165,25 @@ def _set_required_parts(set_slug, log):
     return []
 
 
+def _price_stats(live_sells, live_buys):
+    """Price fields shared by _price_entry and refresh_item_price."""
+    return {
+        "lowest_plat": min(live_sells) if live_sells else 0,
+        "highest_buy": max(live_buys) if live_buys else 0,
+        "online_sellers": len(live_sells),
+        "supply_and_demand_ratio": len(live_sells) - len(live_buys),
+        "last_updated": time.strftime("%Y-%m-%d %H:%M"),
+    }
+
+
 def _price_entry(display_name, slug, thumb, live_sells, live_buys):
     """Build a result dict from in-game order stats."""
     return {
         "item": display_name,
         "slug": slug,
         "is_full_set": slug.endswith("_set"),
-        "lowest_plat": min(live_sells) if live_sells else 0,
-        "highest_buy": max(live_buys) if live_buys else 0,
-        "online_sellers": len(live_sells),
-        "supply_and_demand_ratio": len(live_sells) - len(live_buys),
-        "thumb": thumb
+        "thumb": thumb,
+        **_price_stats(live_sells, live_buys),
     }
 
 
@@ -553,6 +561,38 @@ def load_saved_items():
             pass
 
     return items
+
+
+def refresh_item_price(slug):
+    """Re-fetch live prices for one saved item and update raw_inventory.json.
+
+    Returns:
+        the updated entry dict, or None if the slug isn't saved or the
+        price fetch fails.
+    """
+    try:
+        with open(RESULTS_PATH, "r", encoding="utf-8") as f:
+            items = json.load(f)
+    except Exception:
+        return None
+    if not isinstance(items, list):
+        return None
+
+    entry = next((e for e in items if e.get("slug") == slug), None)
+    if entry is None:
+        return None
+
+    try:
+        live_sells, live_buys = _in_game_order_stats(_fetch_orders(slug))
+    except Exception:
+        return None
+
+    entry.update(_price_stats(live_sells, live_buys))
+
+    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=2)
+
+    return entry
 
 
 def remove_saved_item(slug):

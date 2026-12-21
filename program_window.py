@@ -659,6 +659,39 @@ class ProgramWindow:
         self.items_status.config(text=f"Removed {entry.get('item', slug)}")
         self._sync_items()
 
+    def refresh_item(self, entry):
+        """Re-fetch live prices for a single item in a background thread"""
+        slug = entry.get("slug")
+        self.items_status.config(text=f"Refreshing {entry.get('item', slug)}...")
+
+        def worker():
+            try:
+                updated = scan_inventory.refresh_item_price(slug)
+            except Exception:
+                updated = None
+            self.root.after(0, self._on_item_refreshed, slug, updated)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _on_item_refreshed(self, slug, updated):
+        """Merge the refreshed entry back into the list (main thread only)"""
+        if updated is None:
+            self.items_status.config(text="Refresh failed - item not found or fetch error.")
+            return
+
+        for i, e in enumerate(self._items_results):
+            if e.get("slug") == slug:
+                self._items_results[i] = updated
+                break
+        else:
+            self._items_results.append(updated)
+        self.scan_results = [
+            updated if e.get("slug") == slug else e for e in self.scan_results
+        ]
+        self._items_results.sort(key=lambda x: x.get("lowest_plat", 0), reverse=True)
+        self.items_status.config(text=f"Refreshed {updated['item']}")
+        self._sync_items()
+
     # ------------------------------------------------------------------
     # Items tab rendering
     # ------------------------------------------------------------------
@@ -702,7 +735,8 @@ class ProgramWindow:
             f"{entry['lowest_plat']} P lowest sell | "
             f"{entry['online_sellers']} sellers | "
             f"top buy {entry['highest_buy']} P | "
-            f"supply ratio {entry['supply_and_demand_ratio']}"
+            f"supply ratio {entry['supply_and_demand_ratio']}\n"
+            f"last updated: {entry.get('last_updated') or 'unknown'}"
         )
 
     def _refresh_results(self, results):
@@ -818,6 +852,17 @@ class ProgramWindow:
         )
         details_label.pack(side=tk.LEFT, fill=tk.X, expand=True)
         self._item_labels[slug] = details_label
+
+        tk.Button(
+            row,
+            text="↻",
+            command=lambda e=entry: self.refresh_item(e),
+            bg="#2196F3",
+            fg="white",
+            font=("Arial", 10, "bold"),
+            width=3,
+            relief=tk.FLAT
+        ).pack(side=tk.RIGHT)
 
         tk.Button(
             row,
