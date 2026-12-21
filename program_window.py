@@ -36,6 +36,12 @@ import updater
 
 SETTINGS_PATH = "settings.json"
 
+WINDOW_SIZES = [
+    "800x600", "1024x768", "1280x720", "1280x800", "1366x768",
+    "1600x900", "1920x1080", "2560x1440",
+]
+DEFAULT_WINDOW_SIZE = "1280x800"
+
 THEMES = {
     "Light": {
         "bg": "#f0f0f0",
@@ -74,7 +80,8 @@ class ProgramWindow:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title(f"Warframe Inventory Reader v{updater.APP_VERSION}")
-        self.root.geometry("900x650")
+        self.root.geometry(self._load_window_size())
+        self.root.resizable(False, False)  # fixed size; presets in Settings
         self.root.iconphoto(False, tk.PhotoImage(file="icon.png"))
         self._update_checking = False
         self._pending_update = None               # release info awaiting download
@@ -89,8 +96,9 @@ class ProgramWindow:
         self._items_results = []                    # results backing the Items tab
         self._item_icons = {}                       # slug -> PNG bytes (None = failed)
         self._item_images = {}                      # slug -> PhotoImage (keeps refs alive)
-        self._item_labels = {}                      # slug -> details Label widget
+        self._item_labels = {}                      # slug -> stat label widgets
         self._item_cards = {}                       # slug -> card Frame widget
+        self._visible_entries = []                  # filtered entries backing the grid
         self._msg_label = None                      # empty-state label in Items tab
 
         self.notebook = ttk.Notebook(self.root)
@@ -102,6 +110,7 @@ class ProgramWindow:
 
         # Bind events
         self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
+        self.root.bind("<ButtonRelease-1>", self._on_button_release)
 
         self.apply_theme(self.current_theme)
         self._load_initial_items()
@@ -199,11 +208,17 @@ class ProgramWindow:
         items_scroll.pack(side=tk.RIGHT, fill=tk.Y, pady=(6, 0))
 
         self.items_frame = tk.Frame(self.items_canvas)
+        # Fixed geometry: width tracks the canvas, height set by _layout_cards.
+        # Without this the grid's propagated width feeds back and grows forever.
+        self.items_frame.grid_propagate(False)
+        self._grid_cols = 1
+        self._grid_cols_configured = 0
+        self._layout_after = None  # pending debounced card reflow
+        self._resize_pending = False  # set while the window is being resized
         self.items_canvas.create_window((0, 0), window=self.items_frame, anchor="nw")
-        self.items_frame.bind(
-            "<Configure>",
-            lambda e: self.items_canvas.configure(scrollregion=self.items_canvas.bbox("all"))
-        )
+        # Stretch the inner frame to canvas width so the card grid can wrap
+        self.items_canvas.bind("<Configure>", self._on_items_canvas_resize)
+        self.items_frame.bind("<Configure>", self._on_items_frame_configure)
         self.items_canvas.bind_all(
             "<MouseWheel>",
             lambda e: self.items_canvas.yview_scroll(int(-1 * (e.delta / 120)), "units")
@@ -214,7 +229,7 @@ class ProgramWindow:
             text="No items yet - run a scan, fetch saved items, or add one above.",
             font=("Arial", 12)
         )
-        self.items_placeholder.pack(pady=40)
+        self.items_placeholder.grid(row=0, column=0, pady=40)
 
     def _build_settings_tab(self, notebook):
         """Settings tab: theme picker and scan-region calibration."""
@@ -238,14 +253,28 @@ class ProgramWindow:
         theme_box.grid(row=0, column=1, sticky="w", padx=10, pady=8)
         theme_box.bind("<<ComboboxSelected>>", self.on_theme_change)
 
-        tk.Label(settings_frame, text="Scan Region:", font=("Arial", 12, "bold")).grid(
+        tk.Label(settings_frame, text="Window Size:", font=("Arial", 12, "bold")).grid(
             row=1, column=0, sticky="w", pady=8
         )
+        self.size_var = tk.StringVar(value=self._load_window_size())
+        size_box = ttk.Combobox(
+            settings_frame,
+            textvariable=self.size_var,
+            values=WINDOW_SIZES,
+            state="readonly",
+            width=20
+        )
+        size_box.grid(row=1, column=1, sticky="w", padx=10, pady=8)
+        size_box.bind("<<ComboboxSelected>>", self.on_size_change)
+
+        tk.Label(settings_frame, text="Scan Region:", font=("Arial", 12, "bold")).grid(
+            row=2, column=0, sticky="w", pady=8
+        )
         self.region_label = tk.Label(settings_frame, text="", font=("Arial", 10))
-        self.region_label.grid(row=1, column=1, sticky="w", padx=10, pady=8)
+        self.region_label.grid(row=2, column=1, sticky="w", padx=10, pady=8)
 
         region_btn_frame = tk.Frame(settings_frame)
-        region_btn_frame.grid(row=1, column=2, sticky="w", padx=10, pady=8)
+        region_btn_frame.grid(row=2, column=2, sticky="w", padx=10, pady=8)
         tk.Button(
             region_btn_frame, text="Calibrate", command=self.calibrate_region,
             bg="#4CAF50", fg="white", font=("Arial", 10, "bold")
@@ -257,7 +286,7 @@ class ProgramWindow:
         self._update_region_label()
 
         tk.Label(settings_frame, text="OCR Device:", font=("Arial", 12, "bold")).grid(
-            row=2, column=0, sticky="w", pady=8
+            row=3, column=0, sticky="w", pady=8
         )
         self.device_var = tk.StringVar(value=self.ocr_device)
         device_box = ttk.Combobox(
@@ -267,32 +296,32 @@ class ProgramWindow:
             state="readonly",
             width=20
         )
-        device_box.grid(row=2, column=1, sticky="w", padx=10, pady=8)
+        device_box.grid(row=3, column=1, sticky="w", padx=10, pady=8)
         device_box.bind("<<ComboboxSelected>>", self.on_device_change)
 
         tk.Label(
             settings_frame,
             text="auto uses GPU if CUDA torch is installed; takes effect on the next scan.",
             font=("Arial", 9), fg="#888888"
-        ).grid(row=3, column=0, columnspan=3, sticky="w", pady=(0, 8))
+        ).grid(row=4, column=0, columnspan=3, sticky="w", pady=(0, 8))
 
         tk.Label(settings_frame, text="Updates:", font=("Arial", 12, "bold")).grid(
-            row=4, column=0, sticky="w", pady=8
+            row=5, column=0, sticky="w", pady=8
         )
         tk.Label(
             settings_frame, text=f"v{updater.APP_VERSION}", font=("Arial", 10)
-        ).grid(row=4, column=1, sticky="w", padx=10, pady=8)
+        ).grid(row=5, column=1, sticky="w", padx=10, pady=8)
         tk.Button(
             settings_frame, text="Check for Updates",
             command=lambda: self.check_updates(manual=True),
             bg="#4CAF50", fg="white", font=("Arial", 10, "bold")
-        ).grid(row=4, column=2, sticky="w", padx=10, pady=8)
+        ).grid(row=5, column=2, sticky="w", padx=10, pady=8)
 
         self.update_status_label = tk.Label(
             settings_frame, text="", font=("Arial", 9), fg="#888888"
         )
         self.update_status_label.grid(
-            row=5, column=0, columnspan=3, sticky="w", pady=(0, 8)
+            row=6, column=0, columnspan=3, sticky="w", pady=(0, 8)
         )
 
     # ------------------------------------------------------------------
@@ -332,6 +361,15 @@ class ProgramWindow:
     def on_device_change(self, event=None):
         self.ocr_device = self.device_var.get()
         self._save_setting("ocr_device", self.ocr_device)
+
+    def _load_window_size(self):
+        size = self._load_settings().get("window_size")
+        return size if size in WINDOW_SIZES else DEFAULT_WINDOW_SIZE
+
+    def on_size_change(self, event=None):
+        size = self.size_var.get()
+        self.root.geometry(size)
+        self._save_setting("window_size", size)
 
     def _load_region(self):
         """Return the calibrated scan region dict, or None for the default."""
@@ -464,9 +502,17 @@ class ProgramWindow:
         style.configure("TNotebook.Tab", background=theme["panel"], foreground=theme["fg"], padding=[12, 6])
         style.map("TNotebook.Tab", background=[("selected", theme["border"])], foreground=[("selected", theme["fg"])])
         style.configure("Vertical.TScrollbar", background=theme["panel"], troughcolor=theme["bg"], borderwidth=0, arrowcolor=theme["fg"])
+        style.configure("TScrollbar", background=theme["panel"], troughcolor=theme["bg"], borderwidth=0, arrowcolor=theme["fg"])
+        self.root.option_add("*ComboboxPopdown*Background", theme["panel"])
         style.configure("Horizontal.TProgressbar", background="#4CAF50", troughcolor=theme["panel"], borderwidth=0)
         style.configure("TLabelframe", background=theme["panel"], foreground=theme["fg"], bordercolor=theme["border"])
         style.configure("TLabelframe.Label", background=theme["panel"], foreground=theme["fg"])
+
+        # ttk.Combobox drop-down lists are plain tk Listboxes - theme them too
+        self.root.option_add("*Listbox*Background", theme["entry_bg"])
+        self.root.option_add("*Listbox*Foreground", theme["entry_fg"])
+        self.root.option_add("*Listbox*selectBackground", theme["border"])
+        self.root.option_add("*Listbox*selectForeground", theme["entry_fg"])
 
         # classic tk widgets via recursive walk
         self._theme_widgets(self.root, theme)
@@ -485,11 +531,20 @@ class ProgramWindow:
             if cls in ("Frame", "TFrame", "Canvas", "LabelFrame"):
                 widget.configure(bg=theme["panel"])
             elif cls in ("Label", "TLabel"):
-                widget.configure(bg=theme["panel"], fg=theme["fg"])
+                if getattr(widget, "_price_tag", False):
+                    # keep the custom price color, but track theme background
+                    widget.configure(bg=theme["panel"])
+                else:
+                    widget.configure(bg=theme["panel"], fg=theme["fg"])
             elif cls == "Text":
                 widget.configure(bg=theme["text_bg"], fg=theme["text_fg"], insertbackground=theme["text_fg"])
             elif cls == "Entry":
                 widget.configure(bg=theme["entry_bg"], fg=theme["entry_fg"], insertbackground=theme["entry_fg"])
+            elif cls == "Listbox":
+                widget.configure(
+                    bg=theme["entry_bg"], fg=theme["entry_fg"],
+                    selectbackground=theme["border"], selectforeground=theme["entry_fg"]
+                )
         except tk.TclError:
             pass
         for child in widget.winfo_children():
@@ -729,30 +784,40 @@ class ProgramWindow:
 
     _PRICE_PINK = "#FF6EB4"   # lowest sell price
     _PRICE_GREEN = "#3DDC84"  # top buy price
+    _CARD_MIN_W = 240         # min card width used for grid column math
 
-    @classmethod
-    def _card_segments(cls, entry):
-        """Yield (text, tag) segments for an item card's details block"""
-        yield f"{entry['item']}\n", "plain"
-        yield f"{entry['lowest_plat']} P lowest sell | ", "pink"
-        yield f"{entry['online_sellers']} sellers | ", "plain"
-        yield f"top buy {entry['highest_buy']} P | ", "green"
-        yield f"supply ratio {entry['supply_and_demand_ratio']}\n", "plain"
-        yield f"last updated: {entry.get('last_updated') or 'unknown'}", "plain"
+    def _stat_cell(self, parent, name, color=None):
+        """One stat cell: 'Name:' label + value label. Returns the value label."""
+        cell = tk.Frame(parent, bg=parent.cget("bg"))
+        tk.Label(
+            cell, text=f"{name}:", font=("Arial", 9),
+            bg=parent.cget("bg"), fg="#999999"
+        ).pack(side=tk.LEFT)
+        value = tk.Label(
+            cell, text="-", font=("Arial", 10, "bold"),
+            bg=parent.cget("bg"), fg=color or "#e0e0e0"
+        )
+        value.pack(side=tk.LEFT, padx=(3, 0))
+        if color:
+            value._price_tag = True  # keep color through theme changes
+        return cell, value
 
-    def _set_card_text(self, widget, entry):
-        """Write the colored details text into a card's Text widget"""
-        widget.config(state=tk.NORMAL)
-        widget.delete("1.0", tk.END)
-        for text, tag in self._card_segments(entry):
-            widget.insert(tk.END, text, tag)
-        widget.config(state=tk.DISABLED)
+    def _update_card_stats(self, stats, entry):
+        """Refresh a card's stat labels from an entry dict"""
+        stats["name"].config(text=entry["item"])
+        stats["lowest"].config(text=f"{entry['lowest_plat']} P")
+        stats["sellers"].config(text=str(entry["online_sellers"]))
+        stats["buy"].config(text=f"{entry['highest_buy']} P")
+        stats["supply"].config(text=str(entry["supply_and_demand_ratio"]))
+        stats["updated"].config(
+            text=f"updated {entry.get('last_updated') or 'unknown'}"
+        )
 
     def _refresh_results(self, results):
         """Update the Items tab, preferring text-only updates over rebuilds.
 
         If the item set and ordering are unchanged (e.g. only prices moved),
-        just update each card's text. Otherwise do a full display_items().
+        just update each card's stats. Otherwise do a full display_items().
         """
         results = results or []
         same_slugs = bool(results) and {e.get("slug") for e in results} == set(self._item_labels)
@@ -760,9 +825,9 @@ class ProgramWindow:
 
         if same_slugs and same_order:
             for entry in results:
-                widget = self._item_labels.get(entry.get("slug"))
-                if widget is not None:
-                    self._set_card_text(widget, entry)
+                stats = self._item_labels.get(entry.get("slug"))
+                if stats is not None:
+                    self._update_card_stats(stats, entry)
             self._items_results = results
             return
 
@@ -771,8 +836,9 @@ class ProgramWindow:
     def _sync_items(self):
         """Reconcile item cards with current results (main thread only).
 
-        Cards are persistent per-slug widgets: existing cards are reused and
-        only re-packed, new items get one new card, removed items lose theirs.
+        Cards are persistent per-slug widgets arranged in a wrapping grid:
+        existing cards are reused, new items get one new card, removed items
+        lose theirs, and _layout_cards() reflows on every sync/resize.
         """
         theme = THEMES[self.current_theme]
         query = self.search_entry.get().strip().lower()
@@ -780,6 +846,7 @@ class ProgramWindow:
             e for e in self._items_results
             if not query or query in e.get("item", "").lower()
         ]
+        self._visible_entries = results
         visible_slugs = {e.get("slug") for e in results}
 
         # Remove the initial placeholder / empty-state label if present
@@ -804,26 +871,87 @@ class ProgramWindow:
                 text=msg,
                 font=("Arial", 12)
             )
-            self._msg_label.pack(pady=40)
+            self._msg_label.grid(row=0, column=0, pady=40)
             self._theme_widgets(self.items_frame, theme)
             return
 
-        # Create missing cards, update text, and re-pack in order
+        # Create missing cards and update stats
         for entry in results:
             slug = entry.get("slug")
-            card = self._item_cards.get(slug)
-            if card is None:
-                card = self._make_card(entry, theme)
-                self._item_cards[slug] = card
+            if slug not in self._item_cards:
+                self._item_cards[slug] = self._make_card(entry, theme)
             else:
-                self._set_card_text(self._item_labels[slug], entry)
+                self._update_card_stats(self._item_labels[slug], entry)
 
+        self._layout_cards()
+
+    def _layout_cards(self):
+        """Grid visible cards into as many equal columns as fit the canvas"""
+        cols = max(1, min(self._grid_cols, max(1, len(self._visible_entries))))
+        # Reset weights on previously configured columns so shrinking the
+        # window doesn't leave empty weighted columns consuming space
+        for c in range(cols, self._grid_cols_configured):
+            self.items_frame.grid_columnconfigure(c, weight=0, uniform="")
+        for c in range(cols):
+            self.items_frame.grid_columnconfigure(c, weight=1, uniform="cards")
+        self._grid_cols_configured = max(cols, self._grid_cols_configured)
+        for i, entry in enumerate(self._visible_entries):
+            card = self._item_cards.get(entry.get("slug"))
+            if card is None:
+                continue
             if card.winfo_manager():
-                card.pack_forget()
-            card.pack(fill=tk.X, padx=10, pady=6)
+                card.grid_forget()
+            card.grid(
+                row=i // cols, column=i % cols,
+                padx=8, pady=10, sticky="nsew"
+            )
+        # Frame height = sum of row heights so the canvas scrollregion works.
+        # Let geometry settle first - reqheight is ~1 for not-yet-mapped cards.
+        self.root.update_idletasks()
+        row_heights = {}
+        for i, entry in enumerate(self._visible_entries):
+            card = self._item_cards.get(entry.get("slug"))
+            if card is None:
+                continue
+            r = i // cols
+            row_heights[r] = max(row_heights.get(r, 0), card.winfo_reqheight())
+        height = sum(h + 20 for h in row_heights.values())  # +20 = pady*2
+        self.items_frame.configure(height=max(height, 1))
+
+    def _on_items_canvas_resize(self, event):
+        """Track canvas width while resizing; reflow happens on mouse release"""
+        self.items_frame.configure(width=event.width)
+        self._grid_cols = max(1, event.width // (self._CARD_MIN_W + 32))
+        self._note_resize()
+
+    def _on_items_frame_configure(self, event):
+        """Update scroll region; reflow happens on mouse release"""
+        self.items_canvas.configure(scrollregion=self.items_canvas.bbox("all"))
+        self._note_resize()
+
+    def _note_resize(self):
+        """Mark a resize in progress; layout on release (or after 500ms idle)"""
+        self._resize_pending = True
+        if self._layout_after is not None:
+            self.root.after_cancel(self._layout_after)
+        self._layout_after = self.root.after(500, self._finish_resize)
+
+    def _on_button_release(self, event=None):
+        """Reflow the card grid as soon as the mouse button is let go"""
+        if not self._resize_pending:
+            return
+        if self._layout_after is not None:
+            self.root.after_cancel(self._layout_after)
+            self._layout_after = None
+        self._finish_resize()
+
+    def _finish_resize(self):
+        self._layout_after = None
+        self._resize_pending = False
+        self._layout_cards()
 
     def _make_card(self, entry, theme):
-        """Create (but don't pack) an item card widget"""
+        """Create an item card: name, icon, stat grid, updated line, buttons"""
         card = tk.Frame(
             self.items_frame,
             bg=theme["panel"],
@@ -831,11 +959,19 @@ class ProgramWindow:
             highlightthickness=1,
             bd=0
         )
-
-        row = tk.Frame(card, bg=theme["panel"])
-        row.pack(fill=tk.X, padx=8, pady=8)
+        inner = tk.Frame(card, bg=theme["panel"])
+        inner.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
 
         slug = entry.get("slug")
+        stats = {}
+
+        stats["name"] = tk.Label(
+            inner, text=entry["item"], font=("Arial", 10, "bold"),
+            bg=theme["panel"], fg=theme["fg"], wraplength=200,
+            justify=tk.CENTER
+        )
+        stats["name"].grid(row=0, column=0, columnspan=2, pady=(0, 6))
+
         img = self._item_images.get(slug)
         if img is None:
             icon_bytes = self._item_icons.get(slug)
@@ -845,53 +981,58 @@ class ProgramWindow:
                     self._item_images[slug] = img
                 except tk.TclError:
                     img = None
+        img_label = tk.Label(inner, bg=theme["panel"])
         if img is not None:
-            tk.Label(row, image=img, bg=theme["panel"]).pack(side=tk.LEFT, padx=(0, 10))
+            img_label.config(image=img)
         else:
-            tk.Label(row, text="?", width=4, font=("Arial", 14), bg=theme["panel"], fg=theme["fg"]).pack(side=tk.LEFT, padx=(0, 10))
+            img_label.config(text="?", font=("Arial", 16), fg=theme["fg"])
+        img_label.grid(row=1, column=0, columnspan=2, pady=(0, 6))
 
-        details_text = tk.Text(
-            row,
-            height=4,
-            width=62,
-            wrap="none",
-            state=tk.DISABLED,
-            font=("Arial", 10),
-            bg=theme["panel"],
-            fg=theme["fg"],
-            relief=tk.FLAT,
-            highlightthickness=0,
-            bd=0,
-            cursor="arrow"
+        # Stat grid: two columns, two rows
+        stats_grid = tk.Frame(inner, bg=theme["panel"])
+        stats_grid.grid(row=2, column=0, columnspan=2, pady=(0, 4))
+        stats_grid.grid_columnconfigure(0, weight=1)
+        stats_grid.grid_columnconfigure(1, weight=1)
+
+        cell, stats["lowest"] = self._stat_cell(
+            stats_grid, "Lowest sell", self._PRICE_PINK
         )
-        details_text.tag_configure("pink", foreground=self._PRICE_PINK)
-        details_text.tag_configure("green", foreground=self._PRICE_GREEN)
-        details_text.pack(side=tk.LEFT, fill=tk.X, expand=True)
-        self._item_labels[slug] = details_text
-        self._set_card_text(details_text, entry)
+        cell.grid(row=0, column=0, sticky="w", padx=4)
+        cell, stats["sellers"] = self._stat_cell(stats_grid, "Sellers")
+        cell.grid(row=0, column=1, sticky="w", padx=4)
+        cell, stats["buy"] = self._stat_cell(
+            stats_grid, "Top buy", self._PRICE_GREEN
+        )
+        cell.grid(row=1, column=0, sticky="w", padx=4)
+        cell, stats["supply"] = self._stat_cell(stats_grid, "Supply")
+        cell.grid(row=1, column=1, sticky="w", padx=4)
+
+        stats["updated"] = tk.Label(
+            inner, text="", font=("Arial", 8),
+            bg=theme["panel"], fg="#888888"
+        )
+        stats["updated"].grid(row=3, column=0, columnspan=2, pady=(0, 4))
+
+        # Buttons: Remove | Refresh, 5px apart
+        btn_row = tk.Frame(inner, bg=theme["panel"])
+        btn_row.grid(row=4, column=0, columnspan=2, pady=(4, 0))
 
         tk.Button(
-            row,
-            text="↻",
-            command=lambda e=entry: self.refresh_item(e),
-            bg="#2196F3",
-            fg="white",
-            font=("Arial", 10, "bold"),
-            width=3,
-            relief=tk.FLAT
-        ).pack(side=tk.RIGHT)
-
-        tk.Button(
-            row,
-            text="✕",
+            btn_row, text="Remove",
             command=lambda e=entry: self.remove_item(e),
-            bg="#f44336",
-            fg="white",
-            font=("Arial", 10, "bold"),
-            width=3,
-            relief=tk.FLAT
-        ).pack(side=tk.RIGHT, padx=(10, 0))
+            bg="#f44336", fg="white",
+            font=("Arial", 9, "bold"), width=8, relief=tk.FLAT
+        ).pack(side=tk.LEFT, padx=(0, 5), fill=tk.X, expand=True)
 
+        tk.Button(
+            btn_row, text="Refresh",
+            command=lambda e=entry: self.refresh_item(e),
+            bg="#2196F3", fg="white",
+            font=("Arial", 9, "bold"), width=8, relief=tk.FLAT
+        ).pack(side=tk.LEFT, padx=(5, 0), fill=tk.X, expand=True)
+
+        self._item_labels[slug] = stats
+        self._update_card_stats(stats, entry)
         return card
 
     # ------------------------------------------------------------------
