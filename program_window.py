@@ -497,7 +497,26 @@ class ProgramWindow:
         style.configure("TLabel", background=theme["panel"], foreground=theme["fg"])
         style.configure("TButton", background=theme["panel"], foreground=theme["fg"])
         style.configure("TEntry", fieldbackground=theme["entry_bg"], foreground=theme["entry_fg"])
-        style.configure("TCombobox", fieldbackground=theme["entry_bg"], foreground=theme["entry_fg"], background=theme["panel"])
+        style.configure("TCombobox", fieldbackground=theme["entry_bg"], foreground=theme["entry_fg"], background=theme["panel"],
+                        bordercolor=theme["border"], lightcolor=theme["panel"], darkcolor=theme["panel"],
+                        troughcolor=theme["bg"], arrowcolor=theme["fg"],
+                        selectbackground=theme["border"], selectforeground=theme["entry_fg"])
+        # readonly comboboxes fall back to the light fill without this map
+        style.map(
+            "TCombobox",
+            fieldbackground=[
+                ("readonly", theme["entry_bg"]),
+                ("disabled", theme["panel"]),
+            ],
+            background=[
+                ("readonly", theme["panel"]),
+                ("active", theme["border"]),
+            ],
+            foreground=[
+                ("readonly", theme["entry_fg"]),
+                ("disabled", "#888888"),
+            ],
+        )
         style.configure("TNotebook", background=theme["bg"], borderwidth=0)
         style.configure("TNotebook.Tab", background=theme["panel"], foreground=theme["fg"], padding=[12, 6])
         style.map("TNotebook.Tab", background=[("selected", theme["border"])], foreground=[("selected", theme["fg"])])
@@ -511,6 +530,8 @@ class ProgramWindow:
         # ttk.Combobox drop-down lists are plain tk Listboxes - theme them too
         self.root.option_add("*Listbox*Background", theme["entry_bg"])
         self.root.option_add("*Listbox*Foreground", theme["entry_fg"])
+        self.root.option_add("*TCombobox*Listbox*Background", theme["entry_bg"])
+        self.root.option_add("*TCombobox*Listbox*Foreground", theme["entry_fg"])
         self.root.option_add("*Listbox*selectBackground", theme["border"])
         self.root.option_add("*Listbox*selectForeground", theme["entry_fg"])
 
