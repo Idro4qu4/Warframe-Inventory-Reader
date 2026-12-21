@@ -727,17 +727,26 @@ class ProgramWindow:
             self.root.after_cancel(self._search_after)
         self._search_after = self.root.after(200, self._sync_items)
 
-    @staticmethod
-    def _card_text(entry):
-        """Format the details line shown on an item card"""
-        return (
-            f"{entry['item']}\n"
-            f"{entry['lowest_plat']} P lowest sell | "
-            f"{entry['online_sellers']} sellers | "
-            f"top buy {entry['highest_buy']} P | "
-            f"supply ratio {entry['supply_and_demand_ratio']}\n"
-            f"last updated: {entry.get('last_updated') or 'unknown'}"
-        )
+    _PRICE_PINK = "#FF6EB4"   # lowest sell price
+    _PRICE_GREEN = "#3DDC84"  # top buy price
+
+    @classmethod
+    def _card_segments(cls, entry):
+        """Yield (text, tag) segments for an item card's details block"""
+        yield f"{entry['item']}\n", "plain"
+        yield f"{entry['lowest_plat']} P lowest sell | ", "pink"
+        yield f"{entry['online_sellers']} sellers | ", "plain"
+        yield f"top buy {entry['highest_buy']} P | ", "green"
+        yield f"supply ratio {entry['supply_and_demand_ratio']}\n", "plain"
+        yield f"last updated: {entry.get('last_updated') or 'unknown'}", "plain"
+
+    def _set_card_text(self, widget, entry):
+        """Write the colored details text into a card's Text widget"""
+        widget.config(state=tk.NORMAL)
+        widget.delete("1.0", tk.END)
+        for text, tag in self._card_segments(entry):
+            widget.insert(tk.END, text, tag)
+        widget.config(state=tk.DISABLED)
 
     def _refresh_results(self, results):
         """Update the Items tab, preferring text-only updates over rebuilds.
@@ -751,9 +760,9 @@ class ProgramWindow:
 
         if same_slugs and same_order:
             for entry in results:
-                label = self._item_labels.get(entry.get("slug"))
-                if label is not None:
-                    label.config(text=self._card_text(entry))
+                widget = self._item_labels.get(entry.get("slug"))
+                if widget is not None:
+                    self._set_card_text(widget, entry)
             self._items_results = results
             return
 
@@ -807,7 +816,7 @@ class ProgramWindow:
                 card = self._make_card(entry, theme)
                 self._item_cards[slug] = card
             else:
-                self._item_labels[slug].config(text=self._card_text(entry))
+                self._set_card_text(self._item_labels[slug], entry)
 
             if card.winfo_manager():
                 card.pack_forget()
@@ -841,17 +850,25 @@ class ProgramWindow:
         else:
             tk.Label(row, text="?", width=4, font=("Arial", 14), bg=theme["panel"], fg=theme["fg"]).pack(side=tk.LEFT, padx=(0, 10))
 
-        details_label = tk.Label(
+        details_text = tk.Text(
             row,
-            text=self._card_text(entry),
-            justify=tk.LEFT,
-            anchor="w",
+            height=4,
+            width=62,
+            wrap="none",
+            state=tk.DISABLED,
             font=("Arial", 10),
             bg=theme["panel"],
-            fg=theme["fg"]
+            fg=theme["fg"],
+            relief=tk.FLAT,
+            highlightthickness=0,
+            bd=0,
+            cursor="arrow"
         )
-        details_label.pack(side=tk.LEFT, fill=tk.X, expand=True)
-        self._item_labels[slug] = details_label
+        details_text.tag_configure("pink", foreground=self._PRICE_PINK)
+        details_text.tag_configure("green", foreground=self._PRICE_GREEN)
+        details_text.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        self._item_labels[slug] = details_text
+        self._set_card_text(details_text, entry)
 
         tk.Button(
             row,
